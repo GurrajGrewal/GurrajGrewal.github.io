@@ -287,6 +287,20 @@
             text-align: center;
             font-variant-numeric: tabular-nums;
         }
+        /* "You Might Also Like" — larger, YouTube-style rows */
+        .w-item.suggest { align-items: stretch; gap: 16px; padding: 12px; border-radius: 16px; }
+        .w-item.suggest .w-item-thumb { width: 46%; max-width: 210px; border-radius: 11px; }
+        .w-item.suggest .w-item-copy { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 4px 0; }
+        .w-item.suggest .w-item-title { font-size: 15px; -webkit-line-clamp: 3; }
+        .w-item.suggest .w-item-sub { margin-top: 0; font-size: 12.5px; white-space: normal; }
+        .w-item.suggest .w-rating { align-self: flex-start; margin-top: 6px; }
+        .w-chips .w-rating { display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 8px; font-size: 12px; }
+        .w-cast { display: flex; flex-direction: column; gap: 14px; margin: 14px 0; }
+        .w-cast-label { margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.4); }
+        .w-cast-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .w-chip.team { border-color: color-mix(in srgb, var(--team) 45%, transparent); }
+        .w-chip.team::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--team); }
+        .w-chip.team b { font-weight: 700; color: var(--team); text-transform: uppercase; font-size: 10px; letter-spacing: .08em; }
         .w-list-empty { padding: 24px 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.4); }
 
         .w-missing { max-width: 560px; margin: 16vh auto; padding: 0 24px; text-align: center; }
@@ -679,7 +693,6 @@ const RELEASES = [
         category: "movies",
         format: "Movie",
         title: "Daytona",
-        shortTitle: "Daytona",
         year: "2026",
         date: "October 24th, 2026",
         rating: 8.5,
@@ -691,9 +704,9 @@ const RELEASES = [
         description: "Four players from Shasta take part in the Hypixel Games in Los Angeles. What follows is not another game. It is the end of one.",
         genres: ["Mystery", "Drama", "Adventure"],
         createdBy: "Gurraj Grewal",
-        trailer: null,
+        trailer: "u7msMYh8Yyk",
         hasPrologue: false,
-        cast: ["Gurraj Grewal", "Violethyst+"],
+        cast: [{"group": "Main Characters", "members": ["Violethyst", "Sibashi"]}, {"group": "Secondary Main Characters", "members": ["Thavion", "Lunaretha", "The Funky Child", "The Admin", "The Architect", "Wayfarers", "Viouth"]}, {"group": "Bedwars Cast", "teams": [{"team": "White", "color": "#f4f4f5", "members": ["Violethyst", "Sibashi"]}, {"team": "Pink", "color": "#ff7ac8", "members": ["Thavion", "Lunaretha"]}, {"team": "Grey", "color": "#9aa0a6", "members": ["Surfc", "Kaede"]}, {"team": "Green", "color": "#3ddc68", "members": ["Akara", "Veyl"]}, {"team": "Red", "color": "#ff4d4d", "members": ["Rynine", "Liv"]}, {"team": "Yellow", "color": "#ffd93b", "members": ["MariGold", "Vanta"]}, {"team": "Aqua", "color": "#3fe0e0", "members": ["Bearboy", "S0ra"]}, {"team": "Blue", "color": "#4d8dff", "members": ["Yuri", "Sora"]}]}],
         music: ["Home — Before The Night", "Travis Scott — RHYNO", "Michael Giacchino — Gannika Girl", "David Fleming — Last Son", "Michael Giacchino — Highway To The Anger Zone", "James Horner — The Briefcase", "Fears To Fathom: Ironbark Lookout — Lost Hiker", "Quadeca — Memories We Lost In Translation", "The Weeknd — Wake Me Up", "Quadeca — Hell Of A Time"],
         videos: [
             {"title": "Daytona", "img": "DaytonaEpisode1.png", "rating": 8.5, "videoId": "ND8VEPKZKdI", "artists": "Gurraj Grewal, Violethyst+", "date": null}
@@ -706,9 +719,8 @@ const RELEASES = [
         category: "montages",
         format: "Montage Collection",
         title: "Hypixel Cinematic Montages: Beginnings",
-        shortTitle: "HCM: Beginnings",
         year: "2022",
-        date: "November 13th, 2022",
+        date: "November 13th, 2022 – September 5th, 2024",
         rating: 6.2,
         count: "9 Montages",
         cover: "HCMBCOVER.png",
@@ -723,16 +735,16 @@ const RELEASES = [
         artists: ["Quadeca", "Travis Scott", "Future", "The Weeknd", "Juice WRLD", "Metro Boomin", "Throttle", "Dion Timmer"],
         music: ["Quadeca — Couloir", "Throttle — Japan", "Dion Timmer — Shiawase", "Quadeca — Tell Me A Joke", "Quadeca — Under My Skin", "Travis Scott — My Eyes", "Juice WRLD — Lean Wit Me", "Quadeca — Dustcutter", "Future, Metro Boomin & The Weeknd — Always Be My Fault", "Future, Metro Boomin & Travis Scott — Cinderella", "Travis Scott — Drugs You Should Try It"],
         videos: [
-            {"title": "Couloir", "img": "hcmEP1.png", "rating": 5.0, "videoId": "HmVeA0c8IHI", "artists": "Gurraj Grewal, Quadeca", "date": null},
-            {"title": "Japan & Shiawase", "img": "hcmEP2.png", "rating": 4.6, "videoId": "omC2tyNmGT8", "artists": "Gurraj Grewal, Throttle, Dion Timmer", "date": null},
-            {"title": "Tell Me A Joke", "img": "hcmEP3.png", "rating": 8.6, "videoId": "XxG6WaAw7io", "artists": "Gurraj Grewal, Quadeca", "date": null},
-            {"title": "Under My Skin", "img": "hcmEP4.png", "rating": 4.8, "videoId": "Zr13uDiDaqo", "artists": "Gurraj Grewal, Quadeca", "date": null},
-            {"title": "My Eyes", "img": "hcmEP5.png", "rating": 6.9, "videoId": "03Sb6iC3KDE", "artists": "Gurraj Grewal, Travis Scott", "date": null},
-            {"title": "Lean Wit Me", "img": "hcmEP6.png", "rating": 6.7, "videoId": "Pwir7MB0vG0", "artists": "Gurraj Grewal, Juice WRLD", "date": null},
-            {"title": "Dustcutter", "img": "hcmEP7.png", "rating": 7.0, "videoId": "S1dcCP03h2o", "artists": "Gurraj Grewal, Quadeca", "date": null},
-            {"title": "Always Be My Fault", "img": "hcmEP8.png", "rating": 4.7, "videoId": "u8ZsgfYxA7k", "artists": "Gurraj Grewal, Metro Boomin, Future, The Weeknd", "date": null},
-            {"title": "Cinderella", "img": "hcmEP9.png", "rating": 6.9, "videoId": "4Ax-DpoPB6E", "artists": "Gurraj Grewal, Metro Boomin, Future, Travis Scott", "date": null},
-            {"title": "Drugs You Should Try It", "img": "hcmEP10.png", "rating": 6.6, "videoId": "m3GMoQJCzjc", "artists": "Gurraj Grewal, Travis Scott", "date": null}
+            {"title": "Couloir", "img": "hcmEP1.png", "rating": 5.0, "videoId": "HmVeA0c8IHI", "artists": "Gurraj Grewal, Quadeca", "date": "November 3rd, 2023"},
+            {"title": "Japan & Shiawase", "img": "hcmEP2.png", "rating": 4.6, "videoId": "omC2tyNmGT8", "artists": "Gurraj Grewal, Throttle, Dion Timmer", "date": "November 13th, 2022"},
+            {"title": "Tell Me A Joke", "img": "hcmEP3.png", "rating": 8.6, "videoId": "XxG6WaAw7io", "artists": "Gurraj Grewal, Quadeca", "date": "November 15th, 2022"},
+            {"title": "Under My Skin", "img": "hcmEP4.png", "rating": 4.8, "videoId": "Zr13uDiDaqo", "artists": "Gurraj Grewal, Quadeca", "date": "October 31st, 2023"},
+            {"title": "My Eyes", "img": "hcmEP5.png", "rating": 6.9, "videoId": "03Sb6iC3KDE", "artists": "Gurraj Grewal, Travis Scott", "date": "November 4th, 2023"},
+            {"title": "Lean Wit Me", "img": "hcmEP6.png", "rating": 6.7, "videoId": "Pwir7MB0vG0", "artists": "Gurraj Grewal, Juice WRLD", "date": "November 4th, 2023"},
+            {"title": "Dustcutter", "img": "hcmEP7.png", "rating": 7.0, "videoId": "S1dcCP03h2o", "artists": "Gurraj Grewal, Quadeca", "date": "November 12th, 2023"},
+            {"title": "Always Be My Fault", "img": "hcmEP8.png", "rating": 4.7, "videoId": "u8ZsgfYxA7k", "artists": "Gurraj Grewal, Metro Boomin, Future, The Weeknd", "date": "April 27th, 2024"},
+            {"title": "Cinderella", "img": "hcmEP9.png", "rating": 6.9, "videoId": "4Ax-DpoPB6E", "artists": "Gurraj Grewal, Metro Boomin, Future, Travis Scott", "date": "April 27th, 2024"},
+            {"title": "Drugs You Should Try It", "img": "hcmEP10.png", "rating": 6.6, "videoId": "m3GMoQJCzjc", "artists": "Gurraj Grewal, Travis Scott", "date": "September 5th, 2024"}
         ],
         gallery: ["HCMGallery1.png", "HCMGallery2.png", "HCMGallery3.png", "HCMGallery4.png", "HCMGallery5.png", "HCMGallery6.png", "HCMGallery7.png", "HCMGallery8.png", "HCMGallery9.png", "HCMGallery10.png"],
         galleryTitle: "Hypixel Cinematic Montages: Beginnings — Gallery"
@@ -742,7 +754,6 @@ const RELEASES = [
         category: "montages",
         format: "Montage Collection",
         title: "Pre-Party",
-        shortTitle: "HCM: Pre-Party",
         year: "2025",
         date: "April 15th, 2025",
         rating: 5.5,
@@ -756,7 +767,7 @@ const RELEASES = [
         createdBy: "Gurraj Grewal",
         trailer: null,
         hasPrologue: true,
-        artists: ["The Weeknd", "Travis Scott"],
+        artists: ["The Weeknd", "Travis Scott", "Florence + The Machine"],
         music: ["The Weeknd — Until We're Skin & Bones", "The Weeknd — Baptized In Fear", "The Weeknd — Open Hearts", "The Weeknd — Opening Night", "The Weeknd & Travis Scott — Reflections Laughing", "The Weeknd — Dancing In The Flames"],
         videos: [
             {"title": "Until We're Skin & Bones", "img": "preEP1.png", "rating": 2.3, "videoId": "xJQcI7Pm-Dk", "artists": "Gurraj Grewal, The Weeknd", "date": null},
@@ -775,7 +786,6 @@ const RELEASES = [
         category: "montages",
         format: "Montage Collection",
         title: "Hypixel Cinematic Montages: Anniversary",
-        shortTitle: "HCM: Anniversary",
         year: "2025",
         date: "December 13th, 2025",
         rating: 5.9,
@@ -801,6 +811,22 @@ const RELEASES = [
         galleryTitle: "Hypixel Cinematic Montages: Anniversary — Gallery"
     }
 ];
+
+/* Artist profile pictures — add a name and picture link here to show it in the Artists tab. */
+const ARTIST_PHOTOS = {
+    "The Weeknd": "https://i.scdn.co/image/ab6761610000101fc1719ac9e6a75c1c25835018",
+    "Future": "https://i.scdn.co/image/ab6761610000101f7565b356bc9d9394eefa2ccb",
+    "Metro Boomin": "https://i.scdn.co/image/ab6761610000101f28f1e72b31e756ea3f3a51e7",
+    "Travis Scott": "https://i.scdn.co/image/ab6761610000101f19c2790744c792d05570bb71",
+    "Quadeca": "https://i.scdn.co/image/ab6761610000101f1eee118b4a489ddd3de9f47b",
+    "Juice WRLD": "https://i.scdn.co/image/ab6761610000101f23a60030944f7853c21565ef",
+    "Ty Dolla $ign": "https://i.scdn.co/image/ab6761610000101f4ef6e245168c33922bc6df1a",
+    "Throttle": "https://i.scdn.co/image/ab6761610000101f1e5c06b9400b4c93f38b960d",
+    "Dion Timmer": "https://i.scdn.co/image/ab6761610000101f27eec1817c4e663234aa9c47",
+    "Kanye West": "https://i.scdn.co/image/ab6761610000939b6e835a500e791bf9c27a422a",
+    "SZA": "https://i.scdn.co/image/ab6761610000101ffd0a9fb6c252a3ba44079acf",
+    "JID": "https://i.scdn.co/image/ab6761610000101f02e4e47e711e07e363ecc6e0"
+};
 
 const ICONS = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -872,7 +898,7 @@ function playVideo(index, { autoplay = true, updateUrl = true } = {}) {
     document.getElementById("nowTitle").innerHTML = isMovie
         ? esc(video.title)
         : `<span class="num">${esc(shortLabel(currentIndex))}.</span>${esc(video.title)}`;
-    document.getElementById("nowSub").textContent = isMovie ? project.description : video.artists;
+    document.getElementById("nowSub").textContent = isMovie ? project.description : [video.artists, video.date].filter(Boolean).join(" · ");
     document.getElementById("watchYoutube").href = `https://www.youtube.com/watch?v=${video.videoId}`;
     document.title = `${video.title === project.title ? project.title : `${video.title} — ${project.title}`} — Gurraj Grewal`;
 
@@ -910,13 +936,13 @@ function renderMontageList() {
 function renderSuggestions() {
     const others = RELEASES.filter(release => release.id !== project.id);
     document.getElementById("sideList").innerHTML = others.map(release => `
-        <a class="w-item" href="${esc(watchUrl(release, 0))}">
+        <a class="w-item suggest" href="${esc(watchUrl(release, 0))}">
             <span class="w-item-thumb"><img src="${esc(release.bg)}" alt="" loading="lazy"></span>
             <span class="w-item-copy">
                 <span class="w-item-title">${esc(release.title)}</span>
                 <span class="w-item-sub" style="display:block">${esc(release.format)} · ${esc(release.year)}</span>
+                ${ratingBadge(release.rating)}
             </span>
-            ${ratingBadge(release.rating)}
         </a>`).join("");
 }
 
@@ -938,15 +964,28 @@ function renderAbout() {
     document.getElementById("aboutChips").innerHTML = [
         isMovie ? "Movie" : "Montages",
         isMovie ? null : project.count,
-        project.rating === null || project.rating === undefined ? null : `${ICONS.star}${Number(project.rating).toFixed(1)}`,
         esc(project.date || project.year)
-    ].filter(Boolean).map(chip => `<span class="w-chip">${chip}</span>`).join("");
+    ].filter(Boolean).map(chip => `<span class="w-chip">${chip}</span>`).join("")
+        + (project.rating === null || project.rating === undefined ? "" : ratingBadge(project.rating));
     document.getElementById("aboutDesc").textContent = project.description;
     document.getElementById("aboutGenres").innerHTML = project.genres.map(genre => `<span class="w-chip">${esc(genre)}</span>`).join("");
 
     const people = isMovie ? (project.cast || []) : (project.artists || []);
     document.getElementById("aboutPeopleLabel").textContent = isMovie ? "Cast" : "Artists";
-    document.getElementById("aboutPeople").innerHTML = people.map(name => `<span class="w-chip">${esc(name)}</span>`).join("");
+    const peopleBox = document.getElementById("aboutPeople");
+    if (isMovie) {
+        // Movies list their cast in groups; a group has either members or colour teams.
+        peopleBox.className = "w-cast";
+        peopleBox.innerHTML = people.map(group => `
+            <div>
+                <div class="w-cast-label">${esc(group.group)}</div>
+                <div class="w-cast-row">${group.teams
+                    ? group.teams.map(team => `<span class="w-chip team" style="--team:${esc(team.color)}"><b>${esc(team.team)}</b>${esc(team.members.join(", "))}</span>`).join("")
+                    : group.members.map(name => `<span class="w-chip">${esc(name)}</span>`).join("")}</div>
+            </div>`).join("");
+    } else {
+        peopleBox.innerHTML = people.map(name => `<span class="w-chip">${esc(name)}</span>`).join("");
+    }
 
     const youtube = document.getElementById("aboutYoutube");
     youtube.innerHTML = `${ICONS.youtube}<span>Watch On YouTube</span>`;
@@ -960,6 +999,12 @@ function stackList(arr) {
     return `<div class="details-stack">${arr.map(item => `<span>${esc(item)}</span>`).join("")}</div>`;
 }
 
+function castLines(groups) {
+    return groups.flatMap(group => group.teams
+        ? [`${group.group}:`, ...group.teams.map(team => `${team.team} — ${team.members.join(", ")}`)]
+        : [`${group.group}: ${group.members.join(", ")}`]);
+}
+
 function openDetailsModal() {
     document.getElementById("detailsTitle").textContent = project.title;
     const rows = [
@@ -970,7 +1015,7 @@ function openDetailsModal() {
         ["Format", esc(project.format)],
         ["Genres", esc(project.genres.join(" · "))],
         ["Credits", esc(`Created by ${project.createdBy}`)],
-        [isMovie ? "Cast" : "Artists Listed", stackList(isMovie ? (project.cast || []) : (project.artists || []))],
+        [isMovie ? "Cast" : "Artists Listed", stackList(isMovie ? castLines(project.cast || []) : (project.artists || []))],
         ["Music Used", stackList(project.music || [])]
     ];
     document.getElementById("detailsGrid").innerHTML = rows.map(([label, value]) => `
