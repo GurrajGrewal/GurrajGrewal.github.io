@@ -797,6 +797,638 @@
             .site-header { transition: none !important; }
         }
     </style>
+
+<style id="streaming-release-redesign">
+    :root {
+        --hub-bg: #08090c;
+        --hub-panel: #141519;
+        --hub-muted: rgba(255,255,255,.62);
+        --hub-line: rgba(255,255,255,.10);
+    }
+    body { background: #080808; }
+    .release-hub {
+        position: relative;
+        min-height: 760px;
+        color: #fff;
+        background: #08090c;
+        overflow: hidden;
+        isolation: isolate;
+    }
+    .hub-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background-size: cover;
+        background-position: center 34%;
+        background-repeat: no-repeat;
+        transform: scale(1.015);
+        transition: background-image .35s ease;
+    }
+    .hub-backdrop::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(to top, #08090c 0%, rgba(8,9,12,.94) 8%, rgba(8,9,12,.55) 45%, rgba(8,9,12,.18) 100%),
+            linear-gradient(to right, rgba(8,9,12,.88) 0%, rgba(8,9,12,.55) 43%, rgba(8,9,12,.08) 100%);
+    }
+    .hub-inner {
+        width: 100%;
+        margin: 0 auto;
+        padding: 25px 52px 42px;
+        position: relative;
+        z-index: 1;
+    }
+    .hub-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 48px;
+        padding: 0 2px;
+    }
+    .hub-kicker {
+        color: rgba(255,255,255,.64);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+    }
+    .hub-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px;
+        border: 1px solid rgba(255,255,255,.13);
+        border-radius: 999px;
+        background: rgba(10,10,12,.52);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+    }
+    .hub-tab {
+        min-width: 98px;
+        padding: 9px 19px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(255,255,255,.68);
+        font: 600 12px 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .hub-tab:hover { color: #fff; background: rgba(255,255,255,.09); }
+    .hub-tab.active { color: #111; background: #fff; }
+    .hub-feature {
+        min-height: 430px;
+        max-width: 670px;
+        display: flex;
+        align-items: center;
+        padding: 45px 0 35px;
+    }
+    .hub-feature-copy { width: 100%; }
+    .hub-feature-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 17px;
+        color: rgba(255,255,255,.72);
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .hub-feature-rating {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 43px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: #0b911b;
+        color: #fff;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    .hub-feature-logo {
+        display: block;
+        width: auto;
+        max-width: min(460px, 90%);
+        max-height: 145px;
+        object-fit: contain;
+        object-position: left center;
+        margin: 0 0 17px;
+        filter: drop-shadow(0 5px 18px rgba(0,0,0,.55));
+    }
+    .hub-feature-title {
+        margin: 0 0 15px;
+        font-size: clamp(35px, 5vw, 62px);
+        font-weight: 800;
+        letter-spacing: -.045em;
+        line-height: 1.02;
+        text-shadow: 0 4px 24px rgba(0,0,0,.45);
+    }
+    .hub-feature-description {
+        max-width: 540px;
+        margin: 0;
+        color: rgba(255,255,255,.82);
+        font-size: 13px;
+        line-height: 1.8;
+        text-shadow: 0 2px 15px rgba(0,0,0,.5);
+    }
+    .hub-feature-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+    .hub-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 42px;
+        padding: 0 22px;
+        border: 1px solid rgba(255,255,255,.17);
+        border-radius: 999px;
+        background: rgba(20,20,22,.45);
+        color: #fff;
+        font: 600 12px 'Poppins', sans-serif;
+        cursor: pointer;
+        text-decoration: none;
+        backdrop-filter: blur(12px);
+        transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .hub-action:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); }
+    .hub-action.primary { background: #fff; color: #111; border-color: #fff; }
+    .hub-action.primary:hover { background: #e9e9e9; }
+    .hub-collection { margin-top: 5px; }
+    .hub-collection-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 4px;
+    }
+    .hub-collection-title {
+        margin: 0;
+        color: rgba(255,255,255,.96);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -.025em;
+    }
+    .hub-collection-count {
+        margin-left: 8px;
+        color: rgba(255,255,255,.45);
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .hub-rail-actions { display: flex; gap: 7px; }
+    .hub-rail-arrow {
+        width: 34px;
+        height: 34px;
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 50%;
+        background: rgba(0,0,0,.35);
+        color: #fff;
+        font-size: 19px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background .18s ease, transform .18s ease;
+    }
+    .hub-rail-arrow:hover { background: rgba(255,255,255,.18); transform: scale(1.05); }
+    .hub-rail {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        overflow-y: visible;
+        padding: 15px 2px 20px;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+    }
+    .hub-rail::-webkit-scrollbar { display: none; }
+    .hub-card {
+        position: relative;
+        flex: 0 0 232px;
+        min-width: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 10px;
+        background: #15161a;
+        color: #fff;
+        text-align: left;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: transform .23s ease, border-color .23s ease, box-shadow .23s ease;
+    }
+    .hub-card:hover {
+        z-index: 2;
+        transform: translateY(-5px) scale(1.015);
+        border-color: rgba(255,255,255,.24);
+        box-shadow: 0 18px 35px rgba(0,0,0,.45);
+    }
+    .hub-card-image {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #1d1f24;
+    }
+    .hub-card-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .35s ease;
+    }
+    .hub-card:hover .hub-card-image img { transform: scale(1.06); }
+    .hub-card-badge {
+        position: absolute;
+        top: 9px;
+        left: 9px;
+        padding: 4px 7px;
+        border: 1px solid rgba(255,255,255,.16);
+        border-radius: 5px;
+        background: rgba(0,0,0,.65);
+        color: rgba(255,255,255,.9);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .hub-card-copy { padding: 11px 12px 13px; }
+    .hub-card-title {
+        overflow: hidden;
+        color: rgba(255,255,255,.94);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .hub-card-sub {
+        margin-top: 4px;
+        color: rgba(255,255,255,.43);
+        font-size: 10px;
+        line-height: 1.45;
+    }
+
+    /* Shared modal foundation */
+    .stream-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 800;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 26px;
+        overflow-y: auto;
+        background: rgba(0,0,0,.78);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+    .stream-modal.open { display: flex; }
+    .stream-modal-panel {
+        position: relative;
+        width: min(1040px, 100%);
+        max-height: min(900px, calc(100vh - 52px));
+        overflow: auto;
+        border: 1px solid rgba(255,255,255,.11);
+        border-radius: 16px;
+        background: #0e0f12;
+        box-shadow: 0 30px 100px rgba(0,0,0,.72);
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,.2) transparent;
+    }
+    .stream-modal-close {
+        position: absolute;
+        z-index: 8;
+        top: 16px;
+        right: 17px;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 50%;
+        background: rgba(0,0,0,.46);
+        color: #fff;
+        font: 400 23px 'Poppins', sans-serif;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+    }
+    .stream-modal-close:hover { background: rgba(255,255,255,.17); }
+    .detail-banner {
+        position: relative;
+        min-height: 270px;
+        display: flex;
+        align-items: flex-end;
+        gap: 24px;
+        padding: 62px 38px 30px;
+        background-size: cover;
+        background-position: center 38%;
+        isolation: isolate;
+    }
+    .detail-banner::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background:
+            linear-gradient(to top, #0e0f12 0%, rgba(14,15,18,.78) 36%, rgba(14,15,18,.14) 100%),
+            linear-gradient(to right, rgba(0,0,0,.74), rgba(0,0,0,.08));
+    }
+    .detail-poster {
+        width: 132px;
+        height: 184px;
+        flex: 0 0 auto;
+        object-fit: cover;
+        border: 1px solid rgba(255,255,255,.17);
+        border-radius: 7px;
+        box-shadow: 0 14px 35px rgba(0,0,0,.45);
+    }
+    .detail-banner-copy { min-width: 0; padding-bottom: 2px; }
+    .detail-overline {
+        margin-bottom: 9px;
+        color: rgba(255,255,255,.64);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .detail-banner-title {
+        margin: 0;
+        color: #fff;
+        font-size: clamp(27px, 4vw, 43px);
+        font-weight: 800;
+        letter-spacing: -.04em;
+        line-height: 1.04;
+        text-shadow: 0 3px 18px rgba(0,0,0,.65);
+    }
+    .detail-meta-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 13px;
+        color: rgba(255,255,255,.67);
+        font-size: 11px;
+    }
+    .detail-rating {
+        display: inline-flex;
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: #0b911b;
+        color: white;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .detail-action-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+    .detail-main-action {
+        min-height: 38px;
+        padding: 0 19px;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        font: 700 11px 'Poppins', sans-serif;
+        cursor: pointer;
+    }
+    .detail-main-action:hover { background: #e9e9e9; }
+    .detail-main-action:disabled { opacity: .45; cursor: not-allowed; }
+    .detail-secondary-action {
+        min-height: 38px;
+        padding: 0 17px;
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 999px;
+        background: rgba(255,255,255,.07);
+        color: #fff;
+        font: 600 11px 'Poppins', sans-serif;
+        cursor: pointer;
+    }
+    .detail-secondary-action:hover { background: rgba(255,255,255,.13); }
+    .detail-tabs {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0 30px;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+    .detail-tab {
+        padding: 8px 15px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(255,255,255,.55);
+        font: 600 11px 'Poppins', sans-serif;
+        cursor: pointer;
+    }
+    .detail-tab:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .detail-tab.active { background: #fff; color: #111; }
+    .detail-content {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) 290px;
+        gap: 28px;
+        padding: 25px 30px 32px;
+    }
+    .detail-content-main { min-width: 0; }
+    .detail-section-label {
+        margin: 0 0 12px;
+        color: rgba(255,255,255,.35);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+    }
+    .detail-synopsis {
+        margin: 0;
+        max-width: 690px;
+        color: rgba(255,255,255,.82);
+        font-size: 12px;
+        line-height: 1.85;
+    }
+    .detail-genres { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 17px; }
+    .detail-genre {
+        padding: 5px 10px;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 6px;
+        background: rgba(255,255,255,.055);
+        color: rgba(255,255,255,.76);
+        font-size: 10px;
+    }
+    .detail-facts {
+        align-self: stretch;
+        padding: 13px 15px;
+        border: 1px solid rgba(255,255,255,.075);
+        border-radius: 10px;
+        background: rgba(255,255,255,.035);
+    }
+    .detail-fact {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,.07);
+        font-size: 10px;
+    }
+    .detail-fact:last-child { border-bottom: 0; }
+    .detail-fact span:first-child { color: rgba(255,255,255,.42); }
+    .detail-fact strong { color: rgba(255,255,255,.91); font-weight: 600; text-align: right; }
+    .detail-character-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+    }
+    .detail-character {
+        padding: 13px 14px;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 9px;
+        background: rgba(255,255,255,.035);
+    }
+    .detail-character strong { display: block; color: #fff; font-size: 12px; }
+    .detail-character span { display: block; margin-top: 4px; color: rgba(255,255,255,.43); font-size: 10px; line-height: 1.5; }
+    .detail-empty {
+        padding: 18px;
+        border: 1px dashed rgba(255,255,255,.14);
+        border-radius: 9px;
+        color: rgba(255,255,255,.5);
+        font-size: 11px;
+        line-height: 1.7;
+    }
+    .detail-collection-list { display: grid; gap: 7px; }
+    .detail-collection-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 11px;
+        border-radius: 7px;
+        background: rgba(255,255,255,.04);
+        color: rgba(255,255,255,.78);
+        font-size: 11px;
+    }
+    .detail-collection-line span:first-child { width: 72px; flex: 0 0 auto; color: rgba(255,255,255,.36); font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .chooser-panel { width: min(970px,100%); }
+    .chooser-banner {
+        position: relative;
+        min-height: 175px;
+        display: flex;
+        align-items: flex-end;
+        padding: 30px 28px 22px;
+        background-size: cover;
+        background-position: center;
+        isolation: isolate;
+    }
+    .chooser-banner::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: linear-gradient(to top, rgba(10,11,14,.99), rgba(10,11,14,.38)), linear-gradient(90deg, rgba(0,0,0,.5), transparent);
+    }
+    .chooser-kicker {
+        color: rgba(255,255,255,.72);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .chooser-title { margin: 6px 0 0; color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.03em; }
+    .chooser-meta { margin-top: 8px; color: rgba(255,255,255,.56); font-size: 10px; }
+    .chooser-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(255,255,255,.07);
+        background: #111216;
+    }
+    .chooser-search {
+        width: min(340px,100%);
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 7px;
+        outline: 0;
+        background: #191a1f;
+        color: #fff;
+        font: 11px 'Poppins', sans-serif;
+    }
+    .chooser-search:focus { border-color: rgba(255,255,255,.35); }
+    .chooser-count { margin-left: auto; color: rgba(255,255,255,.42); font-size: 10px; }
+    .chooser-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 12px;
+        padding: 18px 20px 22px;
+        max-height: min(520px, calc(100vh - 340px));
+        overflow-y: auto;
+    }
+    .chooser-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 9px;
+        background: #17181c;
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+        transition: transform .18s ease, border-color .18s ease, opacity .18s ease;
+    }
+    .chooser-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.25); }
+    .chooser-card:disabled { opacity: .55; cursor: default; transform: none; }
+    .chooser-card img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #202127; }
+    .chooser-card-copy { padding: 9px 10px 11px; }
+    .chooser-card-tag { color: rgba(255,255,255,.42); font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .chooser-card-title { margin-top: 4px; color: rgba(255,255,255,.92); font-size: 10px; font-weight: 600; line-height: 1.45; }
+    .chooser-card-date { margin-top: 5px; color: rgba(255,255,255,.36); font-size: 9px; }
+    .chooser-unavailable { margin-top: 7px; color: #d3ae68; font-size: 8px; font-weight: 700; letter-spacing: .06em; }
+    .chooser-footer {
+        padding: 11px 20px;
+        border-top: 1px solid rgba(255,255,255,.07);
+        color: rgba(255,255,255,.28);
+        font-size: 9px;
+    }
+    .stream-modal-open { overflow: hidden; }
+
+    @media (max-width: 900px) {
+        .hub-inner { padding: 22px 30px 35px; }
+        .hub-feature { min-height: 390px; }
+        .detail-content { grid-template-columns: 1fr; }
+        .detail-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 15px; }
+        .detail-fact:nth-last-child(2) { border-bottom: 0; }
+    }
+    @media (max-width: 640px) {
+        .release-hub { min-height: 0; }
+        .hub-inner { padding: 18px 18px 25px; }
+        .hub-topline { align-items: flex-start; flex-direction: column; gap: 13px; }
+        .hub-tabs { width: 100%; }
+        .hub-tab { flex: 1; }
+        .hub-feature { min-height: 345px; align-items: flex-end; padding: 35px 0 28px; }
+        .hub-feature-logo { max-width: 78%; max-height: 92px; }
+        .hub-feature-title { font-size: 38px; }
+        .hub-feature-description { font-size: 11px; line-height: 1.65; }
+        .hub-collection-title { font-size: 18px; }
+        .hub-card { flex-basis: 188px; }
+        .stream-modal { padding: 10px; align-items: flex-start; }
+        .stream-modal-panel { max-height: calc(100vh - 20px); border-radius: 12px; margin: auto 0; }
+        .detail-banner { min-height: 230px; gap: 15px; padding: 48px 18px 18px; }
+        .detail-poster { width: 90px; height: 130px; }
+        .detail-banner-title { font-size: 25px; }
+        .detail-tabs { margin: 0 16px; overflow-x: auto; }
+        .detail-content { padding: 20px 16px 22px; }
+        .detail-facts { grid-template-columns: 1fr; }
+        .detail-fact:nth-last-child(2) { border-bottom: 1px solid rgba(255,255,255,.07); }
+        .detail-character-grid { grid-template-columns: 1fr; }
+        .chooser-banner { min-height: 145px; padding: 22px 17px 17px; }
+        .chooser-toolbar { padding: 12px; }
+        .chooser-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; padding: 12px; max-height: calc(100vh - 255px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hub-card, .hub-card img, .hub-tab, .hub-action, .hub-rail-arrow { transition: none !important; }
+        .hub-rail { scroll-behavior: auto; }
+    }
+    [hidden] { display: none !important; }
+</style>
+
+<style id="release-hidden-state">[hidden] { display: none !important; }</style>
 </head>
 
 <body>
@@ -843,33 +1475,43 @@
     </div>
 </section>
 
-<!-- ══════ MAIN ══════ -->
-<section class="main">
 
-    <!-- POPULAR -->
-    <div class="popular-section">
-        <div class="section-label">Popular</div>
-        <div class="popular-list" id="popularList"></div>
-    </div>
-
-    <!-- DISCOGRAPHY -->
-    <div class="discog-section">
-        <div class="discog-header">
-            <h2 class="discog-title">Releases</h2>
+<main class="release-hub" id="releaseHub">
+    <div class="hub-backdrop" id="hubBackdrop" aria-hidden="true"></div>
+    <div class="hub-inner">
+        <div class="hub-topline">
+            <div class="hub-kicker">GURRAJ GREWAL · RELEASES</div>
+            <nav class="hub-tabs" aria-label="Browse releases">
+                <button class="hub-tab active" type="button" data-category="movies" aria-pressed="true">Movies</button>
+                <button class="hub-tab" type="button" data-category="montages" aria-pressed="false">Montages</button>
+            </nav>
         </div>
 
-        <div class="discog-tabs">
-            <button class="discog-tab active" data-tab="popular" onclick="setDiscogTab('popular')">Popular</button>
-            <button class="discog-tab" data-tab="projects" onclick="setDiscogTab('projects')">Projects</button>
-            <button class="discog-tab" data-tab="compilations" onclick="setDiscogTab('compilations')">Compilations</button>
-        </div>
+        <section class="hub-feature" aria-label="Featured release">
+            <div class="hub-feature-copy">
+                <div class="hub-feature-meta" id="hubFeatureMeta"></div>
+                <img class="hub-feature-logo" id="hubFeatureLogo" src="DAYTONALogo.png" alt="Daytona">
+                <h2 class="hub-feature-title" id="hubFeatureTitle">Daytona</h2>
+                <p class="hub-feature-description" id="hubFeatureDescription"></p>
+                <div class="hub-feature-actions">
+                    <button class="hub-action primary" type="button" id="hubFeaturePlay">▶ <span>Watch Now</span></button>
+                    <button class="hub-action" type="button" id="hubFeatureDetails">ⓘ <span>Details</span></button>
+                </div>
+            </div>
+        </section>
 
-        <div class="discog-track" id="discogTrack"></div>
+        <section class="hub-collection" aria-label="Available releases">
+            <div class="hub-collection-head">
+                <h2 class="hub-collection-title" id="hubCollectionTitle">Movies <span class="hub-collection-count" id="hubCollectionCount"></span></h2>
+                <div class="hub-rail-actions">
+                    <button class="hub-rail-arrow" type="button" id="hubRailPrev" aria-label="Scroll releases left">‹</button>
+                    <button class="hub-rail-arrow" type="button" id="hubRailNext" aria-label="Scroll releases right">›</button>
+                </div>
+            </div>
+            <div class="hub-rail" id="hubRail" tabindex="0" aria-label="Release cards"></div>
+        </section>
     </div>
-
-</section>
-
-
+</main>
 
 <!-- ══════ ABOUT ══════ -->
 <section class="about-section" aria-labelledby="about-title">
@@ -927,617 +1569,517 @@
 
 </section>
 
-<!-- Spotify-inspired project view -->
-<div class="project-overlay" id="projectOverlay" aria-hidden="true">
-    <div class="project-overlay-topbar">
-        <div class="project-overlay-brand">Gurraj Grewal · Releases</div>
-        <div class="project-overlay-actions">
-            <button class="project-close" id="projectClose" type="button" aria-label="Close project view">✕</button>
+
+<!-- Movie / Montage Collection details -->
+<div class="stream-modal" id="detailModal" aria-hidden="true">
+    <div class="stream-modal-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <button class="stream-modal-close" type="button" data-close-detail aria-label="Close details">×</button>
+        <div class="detail-banner" id="detailBanner">
+            <img class="detail-poster" id="detailPoster" src="black.png" alt="">
+            <div class="detail-banner-copy">
+                <div class="detail-overline" id="detailOverline"></div>
+                <h2 class="detail-banner-title" id="detailTitle"></h2>
+                <div class="detail-meta-line" id="detailMeta"></div>
+                <div class="detail-action-row">
+                    <button class="detail-main-action" type="button" id="detailMainAction">▶ Watch Now</button>
+                    <button class="detail-secondary-action" type="button" id="detailYoutubeAction" hidden>Watch on YouTube ↗</button>
+                </div>
+            </div>
+        </div>
+        <div class="detail-tabs" id="detailTabs" role="tablist" aria-label="Release information"></div>
+        <div class="detail-content">
+            <div class="detail-content-main" id="detailTabContent"></div>
+            <aside class="detail-facts" id="detailFacts" aria-label="Release information"></aside>
         </div>
     </div>
-    <div class="project-overlay-backdrop" id="projectBackdrop" aria-hidden="true"></div>
-    <main class="project-overlay-main">
-        <section class="project-overview">
-            <img class="project-cover" id="projectCover" src="black.png" alt="">
-            <div class="project-overview-copy">
-                <div class="project-eyebrow" id="projectType">Montages</div>
-                <a id="projectLogoLink" class="project-logo-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open project YouTube playlist" style="display:block;width:fit-content;max-width:100%;"><img class="project-logo" id="projectLogo" src="" alt=""></a>
-                <h2 class="project-title sr-only" id="projectTitle">Project</h2>
-                <div class="project-meta" id="projectMeta"></div>
-                <p class="project-description" id="projectDescription"></p>
-                <div class="project-genres" id="projectGenres" aria-label="Genres"></div>
-                <button class="project-play" id="projectPlay" type="button">▶ Immerse</button>
-            </div>
-        </section>
-        <div class="project-tabs" id="projectTabs"></div>
-        <div class="project-track-head" id="projectTrackHead"><span>#</span><span>Title</span><span style="text-align:right">Rating</span><span style="text-align:right">↗</span></div>
-        <div id="projectTracks"></div>
-    </main>
 </div>
 
-<!-- Full-screen Immerse overlay; each project is rendered as its own dedicated page. -->
-<div class="film-overlay" id="filmOverlay" aria-hidden="true">
-    <button class="film-close" id="filmClose" type="button" aria-label="Close Immersive Experience">✕</button>
-    <iframe id="filmFrame" title="Immerse" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+<!-- Montage / Prologue chooser -->
+<div class="stream-modal" id="chooserModal" aria-hidden="true">
+    <div class="stream-modal-panel chooser-panel" role="dialog" aria-modal="true" aria-labelledby="chooserTitle">
+        <button class="stream-modal-close" type="button" data-close-chooser aria-label="Close montage chooser">×</button>
+        <div class="chooser-banner" id="chooserBanner">
+            <div>
+                <div class="chooser-kicker" id="chooserKicker">CHOOSE A MONTAGE</div>
+                <h2 class="chooser-title" id="chooserTitle">Montage Collection</h2>
+                <div class="chooser-meta" id="chooserMeta"></div>
+            </div>
+        </div>
+        <div class="chooser-toolbar">
+            <input class="chooser-search" id="chooserSearch" type="search" placeholder="Search montage title..." aria-label="Search montages">
+            <span class="chooser-count" id="chooserCount"></span>
+        </div>
+        <div class="chooser-grid" id="chooserGrid"></div>
+        <div class="chooser-footer">Only montages with an available video can be played.</div>
+    </div>
 </div>
+
 
 <script>
+(() => {
+    "use strict";
 
-/* ══════════════════════════════════════════════════════════
-   CATALOG — one source of truth for Popular + Discography.
-
-   Update `views` by hand whenever you check YouTube — that's
-   it, no build step, no fetch. Leave `views: null` for anything
-   too new/low to bother showing (renders as "—").
-   ══════════════════════════════════════════════════════════ */
-const catalog = [
-    // ── PROJECTS ──
-    { kind: "project", format: "Series", releasePopularRank: 3, popularVideoRank: null, popularTitle: "DAYTONA — EPISODE 1", popularCover: "DaytonaEpisode1.png", ratingRank: null, rating: 8.5, title: "Daytona",
-      sub: "2026 · Series", cover: "DAYTONACOVER.png", subject: "Gurraj Grewal, Violethyst+", year: 2026,
-      videoId: "ND8VEPKZKdI", link: { title: "daytona", slide: 1 } },
-
-    { kind: "project", format: "Montages", releasePopularRank: 6, ratingRank: 2, rating: 5.9, title: "Hypixel Cinematic Montages: Anniversary",
-      sub: "2025 · Montages", cover: "HCMACOVER.png", subject: "Gurraj Grewal, Quadeca", year: 2025,
-      videoId: "v_4zKKeNzm0", link: { title: "hcm", season: 3 } },
-
-    { kind: "project", format: "Montages", releasePopularRank: 5, ratingRank: 3, rating: 5.5, title: "Pre-Party",
-      sub: "2025 · Montages", cover: "PRE-PARTYCOVER.png", subject: "Gurraj Grewal, The Weeknd", year: 2025,
-      videoId: "xJQcI7Pm-Dk", link: { title: "hcm", season: 2 } },
-
-    { kind: "project", format: "Montages", releasePopularRank: 7, ratingRank: 1, rating: 6.2, title: "Hypixel Cinematic Montages: Beginnings",
-      sub: "2022 · Montages", cover: "HCMBCOVER.png", subject: "Gurraj Grewal, Quadeca", year: 2022,
-      videoId: "HmVeA0c8IHI", link: { title: "hcm", season: 1 } },
-
-    // ── COMPILATIONS — Releases > Popular ──
-    { kind: "compilation", format: "Compilation", title: "Violethyst+",
-      subject: "Gurraj Grewal, Violethyst+", year: 2023, cover: "ViolethystPlus.png", banner: "ViolethystPlusBanner.png", videoId: null,
-      placeholder: false, releasePopularRank: 1,
-      channelUrl: "https://www.youtube.com/@ViolethystPlus", tracks: [
-        { title: "Purpose Is Glorious x Memory Reboot — Transition", views: "1K+ views", url: "https://www.youtube.com/watch?v=-pp6C1Lt1LM" },
-        { title: "Given Up On Me x Take Me Back To LA — Transition", views: "3K+ views", url: "https://www.youtube.com/watch?v=PgRLvNBr4HA" }
-      ] },
-
-    { kind: "compilation", format: "Compilation", title: "Violethyst",
-      subject: "Gurraj Grewal, Violethyst", year: 2020, cover: "Violethyst.png", banner: "ViolethystBanner.png", videoId: null,
-      placeholder: false, releasePopularRank: 2,
-      channelUrl: "https://www.youtube.com/@Violethyst", tracks: [
-        { title: "GRAND THEFT AUTO V — PURPOSE IS GLORIOUS x MEMORY REBOOT", views: "2K+ views", url: "https://www.youtube.com/watch?v=lRQb5q-hCeY" },
-        { title: "GODZILLA 2014—2024 | TRANSITION", views: "90K+ views", url: "https://www.youtube.com/watch?v=NkTOKZ6co_c" },
-        { title: "GODZILLA — FE!N | 4K", views: "300K+ views", url: "https://www.youtube.com/watch?v=eymcrK50zng" },
-        { title: "MINECRAFT — MY EYES | 4K CINEMATIC (Epilepsy Warning)", views: "2K+ views", url: "https://www.youtube.com/watch?v=7OXH39YJBCw" },
-        { title: "IRON MAN — NIGHTCRAWLER | 4K", views: "5K+ views", url: "https://www.youtube.com/watch?v=hNQ0w4JYxlk" },
-        { title: "MIGUEL O'HARA — FLOOR 555 | 4K", views: "1K+ views", url: "https://www.youtube.com/watch?v=GVAyQldzF8k" },
-        { title: "THE BATMAN — VAMPIRE HOUR | 4K", views: "2K+ views", url: "https://www.youtube.com/watch?v=ejKw_q44txo" },
-        { title: "MOON KNIGHT — FIELD TRIP | 4K", views: "1K+ views", url: "https://www.youtube.com/watch?v=uKRpmThXs8Q" },
-        { title: "PLAYBOI CARTI — TIMELESS | 4K", views: "30K+ views", url: "https://www.youtube.com/watch?v=hImKEqjTf60" },
-        { title: "KENDRICK LAMAR — TV OFF | 4K", views: "2K+ views", url: "https://www.youtube.com/watch?v=HlT9bi13VyY&pp=0gcJCS8MAYcqIYzv" },
-        { title: "PLAYBOI CARTI — RATHER LIE | 4K", views: "1K+ views", url: null }
-      ] },
-
-    { kind: "compilation", format: "Compilation", title: "Daytona: Specials",
-      subject: "Gurraj Grewal", year: 2026, cover: "DAYTONASPECIALSCOVER.png", videoId: null,
-      placeholder: true, releasePopularRank: 4,
-      link: { url: "https://www.youtube.com/playlist?list=PLL2d-OATLvpa3aNDuSt-noaBWX4NEmnne" } },
-
-    // ── POPULAR VIDEOS ──
-    { kind: "video", popularVideoRank: 1, format: "Video", title: "Given Up On Me x Take Me Back To LA — Transition",
-      subject: "Gurraj Grewal, Violethyst+", year: 2026, views: null,
-      cover: "ViolethystPlus.png", videoId: "PgRLvNBr4HA" },
-
-    { kind: "video", popularVideoRank: 2, format: "Video", title: "GODZILLA — FE!N | 4K",
-      subject: "Gurraj Grewal, Violethyst", year: 2024, views: 308204,
-      cover: "Violethyst.png", videoId: "eymcrK50zng" },
-
-    { kind: "video", popularVideoRank: 4, format: "Video", title: "GODZILLA 2014—2024 | TRANSITION",
-      subject: "Gurraj Grewal, Violethyst", year: 2023, views: 91443,
-      cover: "Violethyst.png", videoId: "NkTOKZ6co_c" },
-
-    { kind: "video", popularVideoRank: 5, format: "Video", title: "PLAYBOI CARTI — TIMELESS | 4K",
-      subject: "Gurraj Grewal, Violethyst", year: 2024, views: 29584,
-      cover: "Violethyst.png", videoId: "hImKEqjTf60" },
-
-    { kind: "video", popularVideoRank: null, format: "Video", title: "KENDRICK LAMAR — TV OFF | 4K",
-      subject: "Gurraj Grewal, Violethyst", year: 2025, views: 2290,
-      cover: "Violethyst.png", videoId: "HlT9bi13VyY" },
-
-    // ── OTHER VIDEOS — retained as catalog data, not surfaced in Popular ──
-    { kind: "video", popularVideoRank: 3, format: "Video", title: "PLAYBOI CARTI — RATHER LIE | 4K", subject: "Gurraj Grewal, Violethyst",
-      year: 2025, views: 1831, cover: "Violethyst.png", videoId: "HnDmrcyg7Fc" },
-
-    { kind: "video", popularVideoRank: null, title: "MIGUEL O'HARA — FLOOR 555", subject: "Gurraj Grewal",
-      year: 2024, views: 1861, cover: "MFLOOR555.png", videoId: "GVAyQldzF8k" },
-
-    { kind: "video", popularVideoRank: null, title: "MINECRAFT — MY EYES", subject: "Gurraj Grewal",
-      year: 2024, views: 2430, cover: "MMYEYES.png", videoId: "7OXH39YJBCw" },
-
-    { kind: "video", popularVideoRank: null, title: "GRAND THEFT AUTO V — PURPOSE IS GLORIOUS x MEMORY REBOOT", subject: "Gurraj Grewal",
-      year: 2023, views: 4120, cover: "GTAVPIGxMR.png", videoId: "lRQb5q-hCeY" },
-
-    { kind: "video", popularVideoRank: null, title: "MOON KNIGHT — FIELD TRIP", subject: "Gurraj Grewal",
-      year: 2024, views: 1505, cover: "moonknight.png", videoId: "uKRpmThXs8Q" },
-
-    { kind: "video", popularVideoRank: null, title: "THE BATMAN — VAMPIRE HOUR", subject: "Gurraj Grewal",
-      year: null, views: null, cover: "VAMPIREHOUR.png", videoId: "ejKw_q44txo" },
-
-    { kind: "video", popularVideoRank: null, title: "IRON MAN — NIGHTCRAWLER", subject: "Gurraj Grewal",
-      year: null, views: null, cover: "NIGHTCRAWLER2.png", videoId: "hNQ0w4JYxlk" }
-]
-
-function formatViews(n) {
-    if (n === null || n === undefined) return "—";
-    if (n < 1000) return String(n);
-    if (n < 1000000) return Math.floor(n / 1000) + "K";
-    return Math.floor(n / 1000000) + "M";
-}
-
-function goToItem(item) {
-    if (item.kind === "project") {
-        openProjectOverlay(item);
-    } else if (item.kind === "compilation" && item.tracks) {
-        openCompilationOverlay(item);
-    } else if (item.kind === "playlist" || item.kind === "compilation") {
-        if (item.link?.url) window.open(item.link.url, "_blank", "noopener");
-    } else if (item.videoId) {
-        window.open(`https://www.youtube.com/watch?v=${item.videoId}`, "_blank", "noopener");
-    }
-}
-
-/* ══════════════════════════════════════════════════════════
-   POPULAR — curated ranking, videos only (no series here)
-   ══════════════════════════════════════════════════════════ */
-function renderPopular() {
-    const list = document.getElementById("popularList");
-    const ranked = catalog
-        .filter(i => Number.isFinite(i.popularVideoRank))
-        .sort((a, b) => a.popularVideoRank - b.popularVideoRank)
-        .slice(0, 5);
-
-    list.innerHTML = ranked.map(item => `
-        <div class="popular-row" role="button" tabindex="0">
-            <span class="popular-rank">${item.popularVideoRank}</span>
-            <div class="popular-thumb"><img src="${item.popularCover || item.cover || 'black.png'}" alt=""></div>
-            <div class="popular-info">
-                <div class="popular-title">${item.popularTitle || item.title}</div>
-                <div class="popular-sub">${item.format || 'Video'}${item.year ? ` · ${item.year}` : ''}</div>
-            </div>
-            <div class="popular-artist">${item.subject || 'Gurraj Grewal'}</div>
-        </div>`
-    ).join("");
-
-    ranked.forEach((item, i) => {
-        const row = list.children[i];
-        row.onclick = () => goToItem(item);
-        row.onkeydown = e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                goToItem(item);
-            }
-        };
-    });
-}
-
-
-/* ══════════════════════════════════════════════════════════
-   DISCOGRAPHY — Popular / Projects / Compilations
-   ══════════════════════════════════════════════════════════ */
-let currentDiscogTab = "popular";
-
-function setDiscogTab(tab) {
-    currentDiscogTab = tab;
-    document.querySelectorAll(".discog-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
-    renderDiscography();
-}
-
-function renderDiscography() {
-    const track = document.getElementById("discogTrack");
-    let items;
-
-    if (currentDiscogTab === "projects") {
-        items = catalog.filter(i => i.kind === "project");
-    } else if (currentDiscogTab === "compilations") {
-        items = catalog.filter(i => i.kind === "compilation");
-    } else {
-        items = catalog.filter(i => Number.isFinite(i.releasePopularRank))
-            .sort((a, b) => a.releasePopularRank - b.releasePopularRank);
-    }
-
-    track.innerHTML = items.map(item => `
-        <div class="discog-card ${item.placeholder ? 'discog-placeholder' : ''}">
-            <div class="discog-cover">
-                <img src="${item.cover || 'black.png'}" alt="">
-            </div>
-            <div class="discog-card-title">${item.title}</div>
-            <div class="discog-card-sub">${item.kind === "project" ? item.sub : item.kind === "compilation" ? `${item.year || ''} · Compilation` : (item.format || "Compilation")}</div>
-        </div>
-    `).join("");
-
-    items.forEach((item, i) => {
-        track.children[i].onclick = () => goToItem(item);
-    });
-}
-
-/* ── INIT ── */
-renderPopular();
-renderDiscography();
-
-
-function openCompilationOverlay(item) {
-    activeProject = item;
-    activeProjectIsAnniversary = false;
-    activeProjectPart = null;
-    projectOverlay.classList.add('open');
-    projectOverlay.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('project-overlay-open');
-    document.getElementById('projectClose').onclick = closeProjectOverlay;
-    document.getElementById('projectCover').src = item.cover;
-
-    const projectLogo = document.getElementById('projectLogo');
-    const projectLogoLink = document.getElementById('projectLogoLink');
-    projectLogoLink.style.display = 'none';
-    projectLogoLink.removeAttribute('href');
-    projectLogo.removeAttribute('src');
-    projectLogo.alt = '';
-    projectLogo.style.display = 'none';
-    const projectTitle = document.getElementById('projectTitle');
-    projectTitle.textContent = item.title; // e.g. “Violethyst” / “Violethyst+” as clean text
-    projectTitle.classList.remove('sr-only');
-    projectTitle.style.display = 'block';
-    document.getElementById('projectBackdrop').style.backgroundImage = `linear-gradient(180deg, rgba(7,8,11,.26) 0%, rgba(7,8,11,.82) 58%, #08090b 100%), linear-gradient(90deg, rgba(7,8,11,.62), transparent 82%), url('${item.banner || item.cover}')`;
-    document.getElementById('projectDescription').textContent = '';
-    document.getElementById('projectGenres').innerHTML = '';
-    document.getElementById('projectType').textContent = 'Compilation';
-    document.getElementById('projectMeta').textContent = `${item.subject} · ${item.year} · ${item.tracks.length} videos`;
-    const play = document.getElementById('projectPlay');
-    play.textContent = 'Immerse';
-    play.onclick = () => window.open(item.channelUrl, '_blank', 'noopener');
-    projectTabs.innerHTML = '';
-    projectTabs.style.display = 'none';
-    document.getElementById('projectTrackHead').innerHTML = '<span>#</span><span>Title</span><span style="text-align:right">Views</span><span style="text-align:right">↗</span>';
-    projectTracks.innerHTML = item.tracks.map((track, i) => `
-        <div class="project-track-row" data-track-index="${i}" role="button" tabindex="0">
-            <span class="project-track-number">${i + 1}</span>
-            <span><div class="project-track-title">${track.title}</div><div class="project-track-sub">${item.title}</div></span>
-            <span class="project-track-rating" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75)">${track.views}</span>
-            <span class="project-track-duration">${track.url ? '↗' : '—'}</span>
-        </div>`).join('');
-    projectTracks.querySelectorAll('.project-track-row').forEach((row, i) => {
-        const open = () => { const url = item.tracks[i].url; if (url) window.open(url, '_blank', 'noopener'); };
-        row.onclick = open;
-        row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
-        if (!item.tracks[i].url) { row.style.cursor = 'default'; row.removeAttribute('role'); row.removeAttribute('tabindex'); }
-    });
-}
-
-/* ── PROJECT EPISODE DATA ── */
-const episodeData = {
-    hcm_s1: [
-        { title: "Couloir", img: "hcmEP1.png" },
-        { title: "Japan & Shiawase", img: "hcmEP2.png" },
-        { title: "Tell Me A Joke", img: "hcmEP3.png" },
-        { title: "Under My Skin", img: "hcmEP4.png" },
-        { title: "My Eyes", img: "hcmEP5.png" },
-        { title: "Lean Wit Me", img: "hcmEP6.png" },
-        { title: "Dustcutter", img: "hcmEP7.png" },
-        { title: "Always Be My Fault", img: "hcmEP8.png" },
-        { title: "Cinderella", img: "hcmEP9.png" },
-        { title: "Drugs You Should Try It", img: "hcmEP10.png" }
-    ],
-    hcm_s2: [
-        { title: "Good Days In Speedway", img: "hcmaEP1.png" },
-        { title: "Verglas: Couloir Mountains Revisited", img: "hcmaEP2.png" },
-        { title: "Behold", img: "hcmaEP3.png" },
-        { title: "My Soul", img: "hcmaEP4.png" }
-    ],
-    pre: [
-        { title: "Until We're Skin & Bones", img: "preEP1.png" },
-        { title: "Baptized In Fear", img: "preEP2.png" },
-        { title: "Open Hearts", img: "preEP3.png" },
-        { title: "Opening Night", img: "preEP4.png" },
-        { title: "Reflections Laughing", img: "preEP5.png" },
-        { title: "Baptized In Fear & Open Hearts Mashup", img: "preEP6.png" },
-        { title: "Dancing In The Flames", img: "preEP7.png" }
-    ],
-    daytona: [
-        { title: "From Shasta", img: "DaytonaEpisode1.png", available: true },
-        { title: "The Architect", img: "black.png", available: false }
-    ]
-};
-
-const episodeArtists = {
-    hcm_s1: [
-        "Gurraj Grewal, Quadeca",
-        "Gurraj Grewal, Throttle, Dion Timmer",
-        "Gurraj Grewal, Quadeca",
-        "Gurraj Grewal, Quadeca",
-        "Gurraj Grewal, Travis Scott",
-        "Gurraj Grewal, Juice WRLD",
-        "Gurraj Grewal, Quadeca",
-        "Gurraj Grewal, Metro Boomin, Future, The Weeknd",
-        "Gurraj Grewal, Metro Boomin, Future, Travis Scott",
-        "Gurraj Grewal, Travis Scott"
-    ],
-    pre: [
-        "Gurraj Grewal, The Weeknd",
-        "Gurraj Grewal, The Weeknd",
-        "Gurraj Grewal, The Weeknd",
-        "Gurraj Grewal, The Weeknd",
-        "Gurraj Grewal, The Weeknd, Travis Scott, Florence + The Machine",
-        "Gurraj Grewal, The Weeknd",
-        "Gurraj Grewal, The Weeknd"
-    ],
-    hcm_s2: [
-        "Gurraj Grewal, SZA",
-        "Gurraj Grewal, Quadeca",
-        "Gurraj Grewal, JID",
-        "Gurraj Grewal, Kanye West, Ty Dolla $ign"
-    ],
-    daytona: []
-};
-
-const episodeRatings = {
-    hcm_s1: [5.0, 4.6, 8.6, 4.8, 6.9, 6.7, 7.0, 4.7, 6.9, 6.6],
-    pre: [2.3, 6.6, 5.5, 4.6, 5.7, 7.1, 7.0],
-    hcm_s2: [6.7, 4.0, 7.4, 5.6],
-    daytona: [8.5]
-};
-
-const videoLinks = {
-    hcm_s1: [
-        "https://www.youtube.com/embed/HmVeA0c8IHI",
-        "https://www.youtube.com/embed/omC2tyNmGT8",
-        "https://www.youtube.com/embed/XxG6WaAw7io",
-        "https://www.youtube.com/embed/Zr13uDiDaqo",
-        "https://www.youtube.com/embed/03Sb6iC3KDE",
-        "https://www.youtube.com/embed/Pwir7MB0vG0",
-        "https://www.youtube.com/embed/S1dcCP03h2o",
-        "https://www.youtube.com/embed/u8ZsgfYxA7k",
-        "https://www.youtube.com/embed/4Ax-DpoPB6E",
-        "https://www.youtube.com/embed/m3GMoQJCzjc"
-    ],
-    hcm_s2: [
-        "https://www.youtube.com/embed/v_4zKKeNzm0",
-        "https://www.youtube.com/embed/4T6wBJZkRok",
-        "https://www.youtube.com/embed/ycxLI4GxUwM",
-        "https://www.youtube.com/embed/cg84UqJcj40"
-    ],
-    pre: [
-        "https://www.youtube.com/embed/xJQcI7Pm-Dk",
-        "https://www.youtube.com/embed/QGWBsgL_SQc",
-        "https://www.youtube.com/embed/5Z46ybdul1Q",
-        "https://www.youtube.com/embed/6hTLr4EQXD0",
-        "https://www.youtube.com/embed/m0BXrsELMXw",
-        "https://www.youtube.com/embed/ZJrPjhUWBnI",
-        "https://www.youtube.com/embed/BV6weMlOTNw"
-    ],
-    daytona: [
-        "https://www.youtube.com/embed/ND8VEPKZKdI",
-        null
-    ]
-};
-
-/* ══════════════════════════════════════════════════════════
-   SPOTIFY-STYLE PROJECT VIEW
-   ══════════════════════════════════════════════════════════ */
-const projectOverlay = document.getElementById('projectOverlay');
-const projectTabs = document.getElementById('projectTabs');
-const projectTracks = document.getElementById('projectTracks');
-let activeProject = null;
-let activeProjectPart = null;
-let activeProjectIsAnniversary = false;
-
-const projectParts = {
-    hcm_s1: { label: 'Beginnings', key: 'hcm_s1', cover: 'HCMBCOVER.png', logo: 'HCMLogo.png', playlist: 'https://www.youtube.com/playlist?list=PLL2d-OATLvpabkDYXMU0a3wlo2Jl7n2te', bg: 'HCMArt.png', year: '2022', genres: 'Minecraft · Cinematic · Action', description: 'Violethyst and Sibashi enter each match with one goal: survive. In a world where a single mistake ends the game, teamwork is the only way out.' },
-    hcm_s2: { label: 'Anniversary', key: 'hcm_s2', cover: 'HCMACOVER.png', logo: 'HCMALogo.png', playlist: 'https://www.youtube.com/playlist?list=PLL2d-OATLvpZcgHA5vyRy8vkZ5AKfcWBt', bg: 'HCMAArt.png', year: '2025', genres: 'Minecraft · Cinematic · Action', description: 'Three years later, Violethyst returns to the games. Revisiting the rivalry, the matches, and the momentum that started it all.' },
-    pre: { label: 'Pre-Party', key: 'pre', cover: 'PRE-PARTYCOVER.png', logo: 'PRE-PARTYLOGO.png', playlist: 'http://youtube.com/playlist?list=PLL2d-OATLvpaY5qgFMRs5LQwZDdWhvu1t', bg: 'PRE-PARTYART.png', year: '2025', genres: 'Minecraft · Cinematic · Action', description: 'A spinoff centered on Viouth, a variant of Violethyst, with montages set to music from The Weeknd’s Hurry Up Tomorrow.' },
-    daytona: { label: 'Daytona', key: 'daytona', cover: 'DAYTONACOVER.png', logo: 'DAYTONALogo.png', playlist: 'https://www.youtube.com/playlist?list=PLaJAa-momMSQ', bg: 'DaytonaArt.png', year: '2026', genres: 'Mystery · Drama · Adventure', description: 'Four players from Shasta take part in the Hypixel Games in Los Angeles. What follows is not another game. It is the end of one.' }
-};
-
-/* ── COLOUR SYSTEM ── */
-function projectScoreColor(score) {
-    if (score === null || score === undefined) return null;
-
-    if (score < 4.0) return "#351e4f";
-    if (score < 5.0) return "#8e0808";
-    if (score < 6.0) return "#bf6205";
-    if (score < 7.6) return "#cea502";
-    if (score < 8.0) return "#0aad1d";
-    if (score < 9.0) return "#0b911b";
-    if (score < 9.5) return "#008430";
-
-    return "#00b1d1";
-}
-function projectScoreText(score) { return score >= 5 && score < 9 ? '#0f0f0f' : 'white'; }
-function projectEpisodeLabel(key, index) {
-    const hasPrologue = key === 'hcm_s1' || key === 'pre';
-    return hasPrologue && index === 0 ? 'P' : `M${hasPrologue ? index : index + 1}`;
-}
-function projectPartForItem(item) {
-    if (item.link && item.link.title === 'hcm' && item.link.season === 3) return 'anniversary';
-    if (item.link && item.link.title === 'hcm' && item.link.season === 1) return 'beginnings';
-    if (item.link && item.link.title === 'hcm' && item.link.season === 2) return 'pre';
-    if (item.link && item.link.title === 'daytona') return 'daytona';
-    return null;
-}
-function openProjectOverlay(item) {
-    const part = projectPartForItem(item);
-    if (!part) return;
-    activeProject = item;
-    activeProjectIsAnniversary = part === 'anniversary';
-    activeProjectPart = part === 'anniversary' ? 'anniversary' : part;
-    projectOverlay.classList.add('open');
-    projectOverlay.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('project-overlay-open');
-    document.getElementById('projectClose').onclick = closeProjectOverlay;
-    renderProjectView();
-}
-function closeProjectOverlay() {
-    projectOverlay.classList.remove('open');
-    projectOverlay.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('project-overlay-open');
-}
-function renderProjectView() {
-    document.getElementById('projectTrackHead').innerHTML = '<span>#</span><span>Title</span><span style="text-align:right">Rating</span><span style="text-align:right">↗</span>';
-    document.getElementById('projectPlay').textContent = 'Immerse';
-    const isAnniversary = activeProjectIsAnniversary;
-    const key = activeProjectPart === 'beginnings' ? 'hcm_s1'
-        : activeProjectPart === 'pre' ? 'pre'
-        : activeProjectPart === 'daytona' ? 'daytona'
-        : 'hcm_s2';
-    const part = projectParts[key];
-    const eps = episodeData[key] || [];
-    const isDaytona = activeProjectPart === 'daytona';
-
-    document.getElementById('projectCover').src = part.cover;
-    document.getElementById('projectCover').alt = part.label + ' cover';
-    const projectLogo = document.getElementById('projectLogo');
-    const projectLogoLink = document.getElementById('projectLogoLink');
-    projectLogo.style.display = '';
-    projectLogo.src = part.logo;
-    projectLogo.alt = part.label;
-    projectLogoLink.href = part.playlist || '#';
-    projectLogoLink.style.display = part.playlist ? 'block' : 'none';
-    projectLogoLink.title = part.playlist ? 'Open YouTube playlist' : '';
-    projectLogoLink.setAttribute('aria-label', `Open ${part.label} YouTube playlist`);
-    const projectTitle = document.getElementById('projectTitle');
-    projectTitle.classList.add('sr-only');
-    projectTitle.style.display = '';
-    document.getElementById('projectBackdrop').style.backgroundImage = `linear-gradient(180deg, rgba(7,8,11,.34) 0%, rgba(7,8,11,.78) 52%, #08090b 100%), linear-gradient(90deg, rgba(7,8,11,.72), transparent 82%), url('${part.bg}')`;
-    document.getElementById('projectDescription').textContent = part.description;
-    document.getElementById('projectGenres').innerHTML = part.genres.split(' · ').map(genre => `<span class="project-genre">${genre}</span>`).join('');
-    document.getElementById('projectTitle').textContent =
-        isAnniversary ? 'Hypixel Cinematic Montages: Anniversary' :
-        key === 'hcm_s1' ? 'Hypixel Cinematic Montages: Beginnings' :
-        key === 'pre' ? 'Pre-Party' : 'Daytona';
-    document.getElementById('projectType').textContent = isDaytona ? 'SERIES · ORIGINAL' : 'MONTAGE COLLECTION';
-
-    const meta = isAnniversary
-        ? 'Gurraj Grewal, Quadeca · 2025 · 13 Montages, 41 min 36 sec'
-        : key === 'hcm_s1'
-            ? 'Gurraj Grewal, Quadeca · 2022 · 9 Montages, 35 min 24 sec'
-            : key === 'pre'
-                ? 'Gurraj Grewal, The Weeknd · 2025 · 6 Montages, 22 min 29 sec'
-                : 'Gurraj Grewal, Violethyst+ · 2026 · 2 Episodes · The Finale';
-    document.getElementById('projectMeta').textContent = meta;
-    document.getElementById('projectPlay').onclick = () => openFilmOverlay(activeProject, activeProjectPart);
-
-    projectTabs.innerHTML = '';
-    projectTabs.style.display = 'none';
-
-    const sections = isAnniversary
-        ? [{ label: 'Beginnings', key: 'hcm_s1' }, { label: 'Anniversary', key: 'hcm_s2' }]
-        : [{ label: isDaytona ? 'The Finale' : key === 'pre' ? 'Pre-Party' : 'Beginnings', key }];
-
-    projectTracks.innerHTML = sections.map(section => {
-        const sectionEps = episodeData[section.key] || [];
-        const sectionScores = episodeRatings[section.key] || [];
-        const rows = sectionEps.map((ep, i) => {
-            const score = sectionScores[i];
-            const rating = score !== null && score !== undefined ? `<span class="project-track-rating" style="background:${projectScoreColor(score)};color:${projectScoreText(score)}">${Number(score).toFixed(1)}</span>` : '<span class="project-track-rating" style="background:#222;color:#555">—</span>';
-            const label = isDaytona ? `E${i + 1}` : projectEpisodeLabel(section.key, i);
-            const unavailable = ep.available === false;
-            const credits = ((episodeArtists[section.key] || [])[i] || (isDaytona ? "Gurraj Grewal, Violethyst+" : "Gurraj Grewal"));
-            const subtitle = unavailable ? `Coming Soon · ${credits}` : credits;
-            return `<div class="project-track-row${unavailable ? ' is-unavailable' : ''}" data-key="${section.key}" data-index="${i}" ${unavailable ? 'aria-disabled="true"' : 'role="button" tabindex="0"'}>
-                <span class="project-track-number">${label}</span>
-                <span><div class="project-track-title">${ep.title}</div><div class="project-track-sub">${subtitle}</div></span>
-                ${rating}
-                <span class="project-track-duration">${unavailable ? 'SOON' : '↗'}</span>
-            </div>`;
-        }).join('');
-        return `<section class="project-track-section"><h3 style="font-size:16px;margin:28px 0 10px;font-weight:600;color:rgba(255,255,255,.86)">${section.label}</h3>${rows}</section>`;
-    }).join('');
-
-    projectTracks.querySelectorAll('.project-track-row').forEach(row => {
-        const rowKey = row.dataset.key;
-        const index = Number(row.dataset.index);
-        const url = (videoLinks[rowKey] || [])[index];
-        if (!url) {
-            row.classList.add('is-unavailable');
-            row.setAttribute('aria-disabled', 'true');
-            row.removeAttribute('role');
-            row.removeAttribute('tabindex');
-            return;
+    const MOVIES = [
+        {
+            id: "daytona",
+            type: "movie",
+            title: "Daytona",
+            year: "2026",
+            releaseDate: "24 October 2026",
+            status: "Released",
+            rating: 8.5,
+            cover: "DAYTONACOVER.png",
+            logo: "DAYTONALogo.png",
+            bg: "DaytonaArt.png",
+            youtubeId: "ND8VEPKZKdI",
+            synopsis: "Four players from Shasta take part in the Hypixel Games in Los Angeles. What follows is not another game. It is the end of one.",
+            genres: ["Mystery", "Drama", "Adventure"],
+            creator: "Gurraj Grewal",
+            cast: [
+                { name: "Violethyst", role: "Lead character" },
+                { name: "Sibashi", role: "Lead character" },
+                { name: "Lunaretha (Luna)", role: "Teammate" },
+                { name: "Thavion", role: "Teammate" },
+                { name: "The Funky Child", role: "Supporting character · Craftsman / Funky Shop" }
+            ],
+            trailerId: null
+        },
+        {
+            id: "architect",
+            type: "movie",
+            title: "The Architect",
+            year: "Coming Soon",
+            releaseDate: "Not announced",
+            status: "Upcoming",
+            rating: null,
+            cover: "black.png",
+            logo: null,
+            bg: "DaytonaArt.png",
+            youtubeId: null,
+            synopsis: "A modern-day sequel to Daytona, where the past begins catching up with Violethyst, Sibashi, Lunaretha and Thavion.",
+            genres: [],
+            creator: "Gurraj Grewal",
+            cast: [
+                { name: "Violethyst", role: "Character" },
+                { name: "Sibashi", role: "Character" },
+                { name: "Lunaretha", role: "Character" },
+                { name: "Thavion", role: "Character" }
+            ],
+            trailerId: null
         }
-        const open = () => {
-            // Daytona Episode 1 should play inside the site's embedded Immersion player.
-            if (rowKey === 'daytona' && index === 0) {
-                openFilmOverlay(activeProject, 'daytona', true);
-                return;
-            }
-            const watchUrl = url.replace('/embed/', '/watch?v=').replace('?start=', '&t=');
-            window.open(watchUrl, '_blank', 'noopener');
-        };
-        row.onclick = open;
-        row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
-    });
-}
+    ];
 
-/* ══════════════════════════════════════════════════════════
-   FILM FORMAT — self-contained release page embedded in Home.
-   No external release-page dependency.
-   ══════════════════════════════════════════════════════════ */
-const filmOverlay = document.getElementById('filmOverlay');
-const filmFrame = document.getElementById('filmFrame');
-const filmClose = document.getElementById('filmClose');
+    const COLLECTIONS = [
+        {
+            id: "beginnings",
+            title: "Hypixel Cinematic Montages: Beginnings",
+            shortTitle: "HCM: Beginnings",
+            year: "2022",
+            releaseDate: "November 13, 2022",
+            rating: 6.2,
+            montageCount: 9,
+            hasPrologue: true,
+            cover: "HCMBCOVER.png",
+            logo: "HCMLogo.png",
+            bg: "HCMArt.png",
+            playlist: "https://www.youtube.com/playlist?list=PLL2d-OATLvpabkDYXMU0a3wlo2Jl7n2te",
+            synopsis: "Violethyst and Sibashi enter each match with one goal: survive. In a world where a single mistake ends the game, teamwork is the only way out.",
+            genres: ["Minecraft", "Cinematic", "Action"],
+            creators: "Gurraj Grewal, Quadeca",
+            music: ["Quadeca — Couloir", "Throttle — Japan", "Dion Timmer — Shiawase", "Quadeca — Tell Me A Joke", "Quadeca — Under My Skin", "Travis Scott — My Eyes", "Juice WRLD — Lean Wit Me", "Quadeca — Dustcutter", "Future, Metro Boomin & The Weeknd — Always Be My Fault", "Future, Metro Boomin & Travis Scott — Cinderella", "Travis Scott — Drugs You Should Try It"],
+            items: [
+                { title: "Couloir", label: "Prologue", img: "hcmEP1.png", youtubeId: "HmVeA0c8IHI", rating: 5.0 },
+                { title: "Japan & Shiawase", img: "hcmEP2.png", youtubeId: "omC2tyNmGT8", rating: 4.6 },
+                { title: "Tell Me A Joke", img: "hcmEP3.png", youtubeId: "XxG6WaAw7io", rating: 8.6 },
+                { title: "Under My Skin", img: "hcmEP4.png", youtubeId: "Zr13uDiDaqo", rating: 4.8 },
+                { title: "My Eyes", img: "hcmEP5.png", youtubeId: "03Sb6iC3KDE", rating: 6.9 },
+                { title: "Lean Wit Me", img: "hcmEP6.png", youtubeId: "Pwir7MB0vG0", rating: 6.7 },
+                { title: "Dustcutter", img: "hcmEP7.png", youtubeId: "S1dcCP03h2o", rating: 7.0 },
+                { title: "Always Be My Fault", img: "hcmEP8.png", youtubeId: "u8ZsgfYxA7k", rating: 4.7 },
+                { title: "Cinderella", img: "hcmEP9.png", youtubeId: "4Ax-DpoPB6E", rating: 6.9 },
+                { title: "Drugs You Should Try It", img: "hcmEP10.png", youtubeId: "m3GMoQJCzjc", rating: 6.6 }
+            ]
+        },
+        {
+            id: "pre",
+            title: "Pre-Party",
+            shortTitle: "Pre-Party",
+            year: "2025",
+            releaseDate: "April 15, 2025",
+            rating: 5.5,
+            montageCount: 6,
+            hasPrologue: true,
+            cover: "PRE-PARTYCOVER.png",
+            logo: "PRE-PARTYLOGO.png",
+            bg: "PRE-PARTYART.png",
+            playlist: "https://www.youtube.com/playlist?list=PLL2d-OATLvpaY5qgFMRs5LQwZDdWhvu1t",
+            synopsis: "A spinoff centered on Viouth, a variant of Violethyst, with montages set to music from The Weeknd's Hurry Up Tomorrow.",
+            genres: ["Minecraft", "Cinematic", "Action"],
+            creators: "Gurraj Grewal, The Weeknd",
+            music: ["The Weeknd — Until We're Skin & Bones", "The Weeknd — Baptized In Fear", "The Weeknd — Open Hearts", "The Weeknd — Opening Night", "The Weeknd & Travis Scott — Reflections Laughing", "The Weeknd — Dancing In The Flames"],
+            items: [
+                { title: "Until We're Skin & Bones", label: "Prologue", img: "preEP1.png", youtubeId: "xJQcI7Pm-Dk", rating: 2.3 },
+                { title: "Baptized In Fear", img: "preEP2.png", youtubeId: "QGWBsgL_SQc", rating: 6.6 },
+                { title: "Open Hearts", img: "preEP3.png", youtubeId: "5Z46ybdul1Q", rating: 5.5 },
+                { title: "Opening Night", img: "preEP4.png", youtubeId: "6hTLr4EQXD0", rating: 4.6 },
+                { title: "Reflections Laughing", img: "preEP5.png", youtubeId: "m0BXrsELMXw", rating: 5.7 },
+                { title: "Baptized In Fear & Open Hearts Mashup", img: "preEP6.png", youtubeId: "ZJrPjhUWBnI", rating: 7.1 },
+                { title: "Dancing In The Flames", img: "preEP7.png", youtubeId: "BV6weMlOTNw", rating: 7.0 }
+            ]
+        },
+        {
+            id: "anniversary",
+            title: "Hypixel Cinematic Montages: Anniversary",
+            shortTitle: "HCM: Anniversary",
+            year: "2025",
+            releaseDate: "December 13, 2025",
+            rating: 5.9,
+            montageCount: 13,
+            hasPrologue: false,
+            cover: "HCMACOVER.png",
+            logo: "HCMALogo.png",
+            bg: "HCMAArt.png",
+            playlist: "https://www.youtube.com/playlist?list=PLL2d-OATLvpaY5qgFMRs5LQwZDdWhvu1t",
+            synopsis: "Three years later, Violethyst returns to the games. Revisiting the rivalry, the matches, and the momentum that started it all.",
+            genres: ["Minecraft", "Cinematic", "Action"],
+            creators: "Gurraj Grewal, Quadeca",
+            music: ["SZA — Good Days", "Quadeca — Verglas", "JID — Behold", "Kanye West & Ty Dolla $ign — My Soul"],
+            items: [
+                { title: "Good Days In Speedway", img: "hcmaEP1.png", youtubeId: "v_4zKKeNzm0", rating: 6.7 },
+                { title: "Verglas: Couloir Mountains Revisited", img: "hcmaEP2.png", youtubeId: "4T6wBJZkRok", rating: 4.0 },
+                { title: "Behold", img: "hcmaEP3.png", youtubeId: "ycxLI4GxUwM", rating: 7.4 },
+                { title: "My Soul", img: "hcmaEP4.png", youtubeId: "cg84UqJcj40", rating: 5.6 }
+            ]
+        }
+    ];
 
-// The gallery lives in immersion.html. Apply this small same-origin override from
-// home.html so its images sit directly on the dark backdrop without a grey panel.
-filmFrame.addEventListener('load', () => {
-    try {
-        const frameDocument = filmFrame.contentDocument;
-        if (!frameDocument || !frameDocument.querySelector('.gallery-panel')) return;
-        if (frameDocument.getElementById('home-gallery-panel-override')) return;
-        const galleryOverride = frameDocument.createElement('style');
-        galleryOverride.id = 'home-gallery-panel-override';
-        galleryOverride.textContent = `
-            .gallery-panel {
-                background: transparent !important;
-                border: 0 !important;
-                box-shadow: none !important;
-                border-radius: 0 !important;
-            }
-            .gallery-main { background: transparent !important; }
-        `;
-        frameDocument.head.appendChild(galleryOverride);
-    } catch (error) {
-        // Cross-origin restrictions should fail harmlessly; this site normally shares an origin.
+    // The supplied site data names Anniversary as a 13-montage collection,
+    // but only four complete montage records were present. Keep the remaining
+    // slots visible without fabricating titles, dates, artwork or video links.
+    const anniversary = COLLECTIONS.find(item => item.id === "anniversary");
+    while (anniversary.items.length < anniversary.montageCount) {
+        const number = anniversary.items.length + 1;
+        anniversary.items.push({
+            title: `Montage ${number}`,
+            img: "black.png",
+            rating: null,
+            youtubeId: null,
+            unavailable: true,
+            missingDetails: true
+        });
     }
-});
 
-function openFilmOverlay(item, forcedPart = null, playEpisode = false) {
-    const part = forcedPart || projectPartForItem(item);
-    if (!part) return;
+    const state = {
+        category: "movies",
+        featured: MOVIES[0],
+        currentDetail: null,
+        detailTab: "Overview",
+        currentCollection: null
+    };
 
-    filmOverlay.classList.add('open');
-    document.body.classList.add('film-overlay-open');
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
 
-    // Keep the dedicated Immersion layout in its own editable HTML file.
-    // When Episode 1 is selected in the Daytona track list, ask Immersion to
-    // open that episode's YouTube embed immediately instead of opening a new tab.
-    // Bump the iframe URL so browsers/CDNs don't reuse an older Immersion page
-    // that may still contain the previous 23:07 playback offset.
-    const params = new URLSearchParams({ project: part, v: '20261024-2' });
-    if (playEpisode && part === 'daytona') params.set('play', 'from-shasta');
-    filmFrame.src = `immersion.html?${params.toString()}`;
-}
+    function scoreColor(score) {
+        if (score === null || score === undefined) return "#26282d";
+        if (score < 4) return "#351e4f";
+        if (score < 5) return "#8e0808";
+        if (score < 6) return "#bf6205";
+        if (score < 7.6) return "#cea502";
+        if (score < 8) return "#0aad1d";
+        if (score < 9) return "#0b911b";
+        if (score < 9.5) return "#008430";
+        return "#00b1d1";
+    }
 
-function closeFilmOverlay() {
-    filmFrame.src = '';
-    delete filmFrame.dataset.kind;
-    delete filmFrame.dataset.slide;
-    delete filmFrame.dataset.season;
-    filmOverlay.classList.remove('open');
-    document.body.classList.remove('film-overlay-open');
-}
+    function collectionSubtitle(collection) {
+        const total = collection.montageCount;
+        return `${collection.year} · ${total} Montages${collection.hasPrologue ? " + Prologue" : ""}`;
+    }
 
-filmClose.addEventListener('click', closeFilmOverlay);
+    function setCategory(category) {
+        state.category = category;
+        document.querySelectorAll(".hub-tab").forEach(button => {
+            const active = button.dataset.category === category;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
+        state.featured = category === "movies" ? MOVIES[0] : COLLECTIONS[0];
+        renderHub();
+    }
 
-window.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (filmOverlay.classList.contains('open')) { closeFilmOverlay(); return; }
-    if (projectOverlay.classList.contains('open')) closeProjectOverlay();
-});
+    function renderHub() {
+        const isMovies = state.category === "movies";
+        const feature = state.featured;
+        const collectionItems = isMovies ? MOVIES : COLLECTIONS;
 
+        $("hubBackdrop").style.backgroundImage = `url("${feature.bg}")`;
+        $("hubFeatureMeta").innerHTML = [
+            isMovies ? `<span>${esc(feature.status === "Released" ? "MOVIE" : "UPCOMING MOVIE")}</span>` : `<span>MONTAGE COLLECTION</span>`,
+            `<span>•</span><span>${esc(feature.year)}</span>`,
+            feature.rating !== null && feature.rating !== undefined
+                ? `<span class="hub-feature-rating">${Number(feature.rating).toFixed(1)}</span>`
+                : ""
+        ].join("");
+        const logo = $("hubFeatureLogo");
+        if (feature.logo) {
+            logo.src = feature.logo;
+            logo.alt = feature.title;
+            logo.hidden = false;
+            $("hubFeatureTitle").hidden = true;
+        } else {
+            logo.hidden = true;
+            $("hubFeatureTitle").hidden = false;
+            $("hubFeatureTitle").textContent = feature.title;
+        }
+        $("hubFeatureDescription").textContent = isMovies
+            ? feature.synopsis
+            : feature.synopsis;
+        $("hubFeaturePlay").disabled = feature.status === "Upcoming";
+        $("hubFeaturePlay").innerHTML = isMovies
+            ? (feature.status === "Upcoming" ? "◷ <span>Coming Soon</span>" : "▶ <span>Watch Now</span>")
+            : "▶ <span>Choose a Montage</span>";
+        $("hubFeatureDetails").textContent = "ⓘ  Details";
+        $("hubCollectionTitle").innerHTML = `${isMovies ? "Movies" : "Montage Collection"} <span class="hub-collection-count" id="hubCollectionCount">${collectionItems.length} ${isMovies ? "titles" : "collections"}</span>`;
+        $("hubRail").innerHTML = collectionItems.map((item, index) => {
+            const badge = isMovies
+                ? (item.status === "Upcoming" ? "COMING SOON" : "MOVIE")
+                : "MONTAGE COLLECTION";
+            const sub = isMovies
+                ? `${item.year}${item.rating !== null ? ` · ★ ${Number(item.rating).toFixed(1)}` : ""}`
+                : collectionSubtitle(item);
+            return `<button class="hub-card" type="button" data-item-index="${index}" aria-label="Open ${esc(item.title)} details">
+                <div class="hub-card-image"><img src="${esc(item.cover)}" alt="" loading="lazy"><span class="hub-card-badge">${badge}</span></div>
+                <div class="hub-card-copy"><div class="hub-card-title">${esc(item.title)}</div><div class="hub-card-sub">${esc(sub)}</div></div>
+            </button>`;
+        }).join("");
+
+        $("hubRail").querySelectorAll(".hub-card").forEach(card => {
+            const index = Number(card.dataset.itemIndex);
+            card.addEventListener("click", () => openDetails(collectionItems[index], isMovies ? "movie" : "montage"));
+        });
+
+        $("hubFeaturePlay").onclick = () => {
+            if (isMovies) {
+                if (feature.status === "Released") goToImmersion("daytona");
+            } else {
+                openChooser(feature);
+            }
+        };
+        $("hubFeatureDetails").onclick = () => openDetails(feature, isMovies ? "movie" : "montage");
+    }
+
+    function renderFacts(item, type) {
+        const facts = type === "movie"
+            ? [
+                ["Format", "Movie"],
+                ["Release date", item.releaseDate],
+                ["Status", item.status],
+                ["Genres", item.genres.length ? item.genres.join(", ") : "Not announced"],
+                ["Created by", item.creator]
+            ]
+            : [
+                ["Format", "Montage Collection"],
+                ["Release date", item.releaseDate],
+                ["Montages", String(item.montageCount)],
+                ["Prologue", item.hasPrologue ? "Included" : "None"],
+                ["Average rating", item.rating.toFixed(1)],
+                ["Created by", item.creators]
+            ];
+        $("detailFacts").innerHTML = facts.map(([label, value]) =>
+            `<div class="detail-fact"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`
+        ).join("");
+    }
+
+    function detailTabsFor(type) {
+        return type === "movie" ? ["Overview", "Cast", "Trailer"] : ["Overview", "Collection", "Credits"];
+    }
+
+    function renderDetailTab() {
+        const item = state.currentDetail.item;
+        const type = state.currentDetail.type;
+        const tab = state.detailTab;
+        document.querySelectorAll(".detail-tab").forEach(button => {
+            const active = button.dataset.detailTab === tab;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-selected", String(active));
+        });
+
+        if (type === "movie" && tab === "Cast") {
+            $("detailTabContent").innerHTML = `
+                <div class="detail-section-label">Characters</div>
+                <div class="detail-character-grid">
+                    ${item.cast.map(person => `<div class="detail-character"><strong>${esc(person.name)}</strong><span>${esc(person.role)}</span></div>`).join("")}
+                </div>`;
+        } else if (type === "movie" && tab === "Trailer") {
+            $("detailTabContent").innerHTML = item.trailerId
+                ? `<div class="detail-section-label">Official trailer</div><div class="detail-empty"><a href="https://www.youtube.com/watch?v=${esc(item.trailerId)}" target="_blank" rel="noopener noreferrer" style="color:white">Watch the trailer on YouTube ↗</a></div>`
+                : `<div class="detail-section-label">Trailer</div><div class="detail-empty">A trailer link has not been added to this release yet.</div>`;
+        } else if (type === "montage" && tab === "Collection") {
+            const list = item.items.map((montage, index) => {
+                const isPrologue = item.hasPrologue && index === 0;
+                const label = isPrologue ? "Prologue" : `Montage ${item.hasPrologue ? index : index + 1}`;
+                return `<div class="detail-collection-line"><span>${label}</span>${esc(montage.title)}</div>`;
+            }).join("");
+            $("detailTabContent").innerHTML = `<div class="detail-section-label">Collection contents</div><div class="detail-collection-list">${list}</div>`;
+        } else if (type === "montage" && tab === "Credits") {
+            $("detailTabContent").innerHTML = `
+                <div class="detail-section-label">Artists listed</div>
+                <p class="detail-synopsis">${esc(item.creators)}</p>
+                <div class="detail-section-label" style="margin-top:20px">Music used</div>
+                <div class="detail-collection-list">${item.music.map((track, index) => `<div class="detail-collection-line"><span>${index + 1}</span>${esc(track)}</div>`).join("")}</div>`;
+        } else {
+            $("detailTabContent").innerHTML = `
+                <div class="detail-section-label">${type === "movie" ? "Synopsis" : "About this collection"}</div>
+                <p class="detail-synopsis">${esc(item.synopsis)}</p>
+                ${item.genres?.length ? `<div class="detail-genres">${item.genres.map(genre => `<span class="detail-genre">${esc(genre)}</span>`).join("")}</div>` : ""}
+                ${type === "montage" ? `<div class="detail-empty" style="margin-top:18px">Choose a montage to open the dedicated Immersion player. Individual montage release dates are not included in the supplied project data yet.</div>` : ""}
+            `;
+        }
+    }
+
+    function openDetails(item, type) {
+        state.currentDetail = { item, type };
+        state.detailTab = "Overview";
+        $("detailBanner").style.backgroundImage = `url("${item.bg}")`;
+        $("detailPoster").src = item.cover;
+        $("detailPoster").alt = `${item.title} cover`;
+        $("detailOverline").textContent = type === "movie"
+            ? (item.status === "Upcoming" ? "UPCOMING MOVIE" : "FEATURE FILM")
+            : "MONTAGE COLLECTION";
+        $("detailTitle").textContent = item.title;
+        const meta = [];
+        if (item.rating !== null && item.rating !== undefined) {
+            meta.push(`<span class="detail-rating">★ ${Number(item.rating).toFixed(1)}</span>`);
+        }
+        meta.push(`<span>${esc(item.year)}</span>`);
+        meta.push("<span>•</span>");
+        meta.push(`<span>${type === "movie" ? esc(item.status) : `${item.montageCount} Montages${item.hasPrologue ? " + Prologue" : ""}`}</span>`);
+        $("detailMeta").innerHTML = meta.join("");
+
+        const action = $("detailMainAction");
+        action.disabled = type === "movie" && item.status === "Upcoming";
+        action.textContent = type === "movie"
+            ? (item.status === "Upcoming" ? "Coming Soon" : "▶ Watch Now")
+            : "▶ Choose a Montage";
+        action.onclick = () => {
+            closeDetails();
+            if (type === "movie") {
+                if (item.status === "Released") goToImmersion(item.id);
+            } else {
+                openChooser(item);
+            }
+        };
+
+        const youtubeAction = $("detailYoutubeAction");
+        youtubeAction.hidden = type !== "movie" || !item.youtubeId;
+        youtubeAction.onclick = () => {
+            if (item.youtubeId) window.open(`https://www.youtube.com/watch?v=${item.youtubeId}`, "_blank", "noopener,noreferrer");
+        };
+
+        $("detailTabs").innerHTML = detailTabsFor(type).map((tab, index) =>
+            `<button class="detail-tab${index === 0 ? " active" : ""}" type="button" role="tab" data-detail-tab="${tab}" aria-selected="${index === 0}">${tab}</button>`
+        ).join("");
+        $("detailTabs").querySelectorAll(".detail-tab").forEach(button =>
+            button.addEventListener("click", () => {
+                state.detailTab = button.dataset.detailTab;
+                renderDetailTab();
+            })
+        );
+        renderFacts(item, type);
+        renderDetailTab();
+        $("detailModal").classList.add("open");
+        $("detailModal").setAttribute("aria-hidden", "false");
+        document.body.classList.add("stream-modal-open");
+    }
+
+    function closeDetails() {
+        $("detailModal").classList.remove("open");
+        $("detailModal").setAttribute("aria-hidden", "true");
+        if (!$("chooserModal").classList.contains("open")) document.body.classList.remove("stream-modal-open");
+    }
+
+    let chooserCollection = null;
+    function openChooser(collection) {
+        chooserCollection = collection;
+        $("chooserBanner").style.backgroundImage = `url("${collection.bg}")`;
+        $("chooserKicker").textContent = collection.hasPrologue ? "CHOOSE A MONTAGE OR PROLOGUE" : "CHOOSE A MONTAGE";
+        $("chooserTitle").textContent = collection.title;
+        $("chooserMeta").textContent = `${collection.items.length} listed entries · Collection released ${collection.releaseDate}`;
+        $("chooserSearch").value = "";
+        renderChooserItems("");
+        $("chooserModal").classList.add("open");
+        $("chooserModal").setAttribute("aria-hidden", "false");
+        document.body.classList.add("stream-modal-open");
+    }
+
+    function renderChooserItems(searchTerm) {
+        if (!chooserCollection) return;
+        const query = searchTerm.trim().toLowerCase();
+        const entries = chooserCollection.items.map((item, index) => ({ item, index }))
+            .filter(({item,index}) => {
+                const label = chooserCollection.hasPrologue && index === 0 ? "prologue" : `montage ${chooserCollection.hasPrologue ? index : index + 1}`;
+                return `${item.title} ${label}`.toLowerCase().includes(query);
+            });
+        $("chooserCount").textContent = `${entries.length} of ${chooserCollection.items.length}`;
+        $("chooserGrid").innerHTML = entries.map(({item,index}) => {
+            const isPrologue = chooserCollection.hasPrologue && index === 0;
+            const label = isPrologue ? "PROLOGUE" : `MONTAGE ${chooserCollection.hasPrologue ? index : index + 1}`;
+            const playable = Boolean(item.youtubeId) && item.unavailable !== true;
+            const dateText = item.releaseDate ? item.releaseDate : "Release date not provided";
+            const note = item.missingDetails ? '<div class="chooser-unavailable">DETAILS NOT ADDED</div>'
+                : (!playable ? '<div class="chooser-unavailable">NOT AVAILABLE</div>' : "");
+            return `<button class="chooser-card" type="button" data-chooser-index="${index}" ${playable ? "" : "disabled"}>
+                <img src="${esc(item.img || "black.png")}" alt="" loading="lazy">
+                <div class="chooser-card-copy">
+                    <div class="chooser-card-tag">${label}</div>
+                    <div class="chooser-card-title">${esc(item.title)}</div>
+                    <div class="chooser-card-date">${esc(dateText)}</div>
+                    ${note}
+                </div>
+            </button>`;
+        }).join("");
+        $("chooserGrid").querySelectorAll(".chooser-card:not(:disabled)").forEach(card => {
+            card.addEventListener("click", () => {
+                const index = Number(card.dataset.chooserIndex);
+                goToImmersion(chooserCollection.id, index);
+            });
+        });
+    }
+
+    function closeChooser() {
+        $("chooserModal").classList.remove("open");
+        $("chooserModal").setAttribute("aria-hidden", "true");
+        if (!$("detailModal").classList.contains("open")) document.body.classList.remove("stream-modal-open");
+    }
+
+    function goToImmersion(project, itemIndex = 0) {
+        const url = new URL("immersion.html", window.location.href);
+        url.searchParams.set("project", project);
+        if (project !== "daytona") url.searchParams.set("item", String(itemIndex));
+        window.location.href = url.toString();
+    }
+
+    $("chooserSearch").addEventListener("input", event => renderChooserItems(event.target.value));
+    document.querySelectorAll(".hub-tab").forEach(button =>
+        button.addEventListener("click", () => setCategory(button.dataset.category))
+    );
+    $("hubRailPrev").addEventListener("click", () => $("hubRail").scrollBy({ left: -520, behavior: "smooth" }));
+    $("hubRailNext").addEventListener("click", () => $("hubRail").scrollBy({ left: 520, behavior: "smooth" }));
+    document.querySelector("[data-close-detail]").addEventListener("click", closeDetails);
+    document.querySelector("[data-close-chooser]").addEventListener("click", closeChooser);
+    $("detailModal").addEventListener("click", event => { if (event.target === $("detailModal")) closeDetails(); });
+    $("chooserModal").addEventListener("click", event => { if (event.target === $("chooserModal")) closeChooser(); });
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        if ($("chooserModal").classList.contains("open")) closeChooser();
+        else if ($("detailModal").classList.contains("open")) closeDetails();
+    });
+
+    renderHub();
+})();
 </script>
 
 <script>
@@ -1573,5 +2115,6 @@ window.addEventListener('keydown', e => {
     });
 })();
 </script>
+
 </body>
 </html>
