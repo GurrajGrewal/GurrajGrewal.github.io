@@ -437,10 +437,7 @@
         }
         .nf.is-rotating .nf-card.active .nf-card-progress { display: block; }
         .nf-card-progress i { display: block; width: 0; height: 100%; background: #fff; }
-        .nf.is-rotating:not(.is-paused) .nf-card.active .nf-card-progress i {
-            animation: nfProgress var(--nf-rotate, 9s) linear forwards;
-        }
-        @keyframes nfProgress { from { width: 0; } to { width: 100%; } }
+        #detailsWatch:disabled { opacity: .55; cursor: default; pointer-events: none; }
 
         /* ══════════════════════════════════════
            RELEASE DIALOGS — montage chooser + details
@@ -1292,6 +1289,31 @@ const RELEASES = [
         galleryTitle: "Daytona — Gallery"
     },
     {
+        id: "wayfarers",
+        category: "movies",
+        format: "Movie",
+        title: "The Wayfarers",
+        upcoming: true,               // not out yet: no video, Play is replaced by "Upcoming"
+        year: "2027",
+        date: "2027",
+        rating: null,                 // null shows "-"
+        count: "Upcoming",
+        cover: "black.png",
+        logo: "THEWAYFARERS.png",
+        bg: "black.png",
+        playlist: null,
+        description: "TBA",
+        genres: ["TBA"],
+        createdBy: "Gurraj Grewal",
+        trailer: null,
+        hasPrologue: false,
+        cast: [{"group": "Main Characters", "members": ["TBA"]}, {"group": "Secondary Main Characters", "members": ["TBA"]}],
+        music: ["TBA"],
+        videos: [],
+        gallery: [],
+        galleryTitle: "The Wayfarers — Gallery"
+    },
+    {
         id: "beginnings",
         category: "montages",
         format: "Montage Collection",
@@ -1443,7 +1465,7 @@ function scoreTextColor(score) {
     return score >= 5 && score < 9 ? "#0f0f0f" : "white";
 }
 function ratingBadge(score, extraClass = "") {
-    const text = score === null || score === undefined ? "—" : Number(score).toFixed(1);
+    const text = score === null || score === undefined ? "-" : Number(score).toFixed(1);
     return `<span class="nf-rating ${extraClass}" style="background:${scoreColor(score)};color:${scoreTextColor(score)}">${text}</span>`;
 }
 
@@ -1479,7 +1501,6 @@ let activeCategory = CATEGORIES[DEFAULT_CATEGORY] ? DEFAULT_CATEGORY : "movies";
 let activeIndex = 0;
 let activeBg = 0;
 let rotateTimer = null;
-let stageHovered = false;
 
 stage.style.setProperty("--nf-rotate", `${ROTATE_MS}ms`);
 
@@ -1504,7 +1525,7 @@ function paintFeatured() {
     document.getElementById("nfMeta").innerHTML =
         `${ratingBadge(release.rating)}<span class="nf-dot">•</span><span>${esc(release.year)}</span><span class="nf-dot">•</span><span>${esc(release.count)}</span>`;
     document.getElementById("nfDesc").textContent = release.description;
-    document.getElementById("nfPlay").innerHTML = `${ICONS.play}<span>Play</span>`;
+    document.getElementById("nfPlay").innerHTML = release.upcoming ? `${ICONS.calendar}<span>Upcoming</span>` : `${ICONS.play}<span>Play</span>`;
     document.getElementById("nfDetails").innerHTML = `${ICONS.info}<span>Details</span>`;
 
     // Cross-fade the background art.
@@ -1578,26 +1599,35 @@ function setCategory(category) {
 }
 
 /* Rotation: cycles through whatever the current tab has (3 montage collections,
-   or however many movies). Pauses while hovered, while a dialog is open, or
-   while the tab is in the background. */
+   or however many movies). Keeps going while the mouse is over the section;
+   only waits while a dialog is open or the tab is in the background. */
 function rotationAllowed() {
-    return !reduceMotion && categoryItems().length > 1 && !stageHovered && !openModal && !document.hidden;
+    return categoryItems().length > 1 && !openModal && !document.hidden;
 }
 function scheduleRotation() {
     clearTimeout(rotateTimer);
-    const canRotate = !reduceMotion && categoryItems().length > 1;
+    const canRotate = categoryItems().length > 1;
     stage.classList.toggle("is-rotating", canRotate);
     stage.classList.toggle("is-paused", !rotationAllowed());
+    // restart the progress bar on the active card and fill it over ROTATE_MS
+    shelf.querySelectorAll(".nf-card-progress i").forEach(bar => {
+        bar.style.transition = "none";
+        bar.style.width = "0%";
+    });
     if (!rotationAllowed()) return;
-    // restart the progress bar on the active card
     const bar = shelf.querySelector(".nf-card.active .nf-card-progress i");
-    if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+    if (bar) {
+        void bar.offsetWidth;
+        bar.style.transition = `width ${ROTATE_MS}ms linear`;
+        bar.style.width = "100%";
+    }
     rotateTimer = setTimeout(() => showFeatured(activeIndex + 1), ROTATE_MS);
 }
 
 /* Play: a Montage Collection asks which montage; a Movie opens its details. */
 function playRelease(release) {
-    if (release.category === "montages") openChooser(release);
+    if (release.upcoming) openDetails(release);
+    else if (release.category === "montages") openChooser(release);
     else openDetails(release);
 }
 
@@ -1615,8 +1645,6 @@ shelfArrows.addEventListener("click", event => {
     const arrow = event.target.closest(".nf-arrow");
     if (arrow) shelf.scrollBy({ left: Number(arrow.dataset.dir) * 300, behavior: "smooth" });
 });
-stage.addEventListener("mouseenter", () => { stageHovered = true; scheduleRotation(); });
-stage.addEventListener("mouseleave", () => { stageHovered = false; scheduleRotation(); });
 document.addEventListener("visibilitychange", scheduleRotation);
 window.addEventListener("resize", updateShelfArrows);
 
@@ -1713,6 +1741,7 @@ const detailsTabs = document.getElementById("detailsTabs");
 let detailsRelease = null;
 
 function initials(name) {
+    if (name === "TBA") return "?";
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 }
 
@@ -1756,8 +1785,9 @@ function openDetails(release) {
     poster.alt = `${release.title} cover`;
     document.getElementById("detailsBadges").innerHTML =
         `<span class="nf-badge">${esc(isMovie ? "Movie" : "Montages")}</span>` +
-        (release.rating === null || release.rating === undefined ? "" : ratingBadge(release.rating)) +
-        `<span class="nf-badge">${esc(release.year)}</span>`;
+        ratingBadge(release.rating) +
+        `<span class="nf-badge">${esc(release.year)}</span>` +
+        (release.upcoming ? `<span class="nf-badge">Upcoming</span>` : "");
     document.getElementById("detailsTitle").textContent = release.title;
     document.getElementById("detailsSub").textContent = `${release.format} · Created by ${release.createdBy}`;
 
@@ -1766,14 +1796,19 @@ function openDetails(release) {
         <button class="nf-tab" type="button" role="tab" data-tab="people">${ICONS.people}<span>${peopleLabel}</span></button>
         <button class="nf-tab" type="button" role="tab" data-tab="trailer">${ICONS.film}<span>Trailer</span></button>`;
 
-    document.getElementById("detailsWatch").innerHTML = `${ICONS.play}<span>${isMovie ? "Watch Now" : "Choose a Montage"}</span>`;
+    const watchBtn = document.getElementById("detailsWatch");
+    watchBtn.disabled = Boolean(release.upcoming);
+    watchBtn.innerHTML = release.upcoming
+        ? `${ICONS.calendar}<span>Upcoming · ${esc(release.year)}</span>`
+        : `${ICONS.play}<span>${isMovie ? "Watch Now" : "Choose a Montage"}</span>`;
 
     const facts = [
         ["Format", release.format],
         isMovie ? null : ["Montages", release.count],
-        ["Released", release.date || release.year],
+        [release.upcoming ? "Set to release" : "Released", release.date || release.year],
+        release.upcoming ? ["Status", "Upcoming"] : null,
         ["Created by", release.createdBy],
-        ["Rating", release.rating === null || release.rating === undefined ? "—" : Number(release.rating).toFixed(1)]
+        ["Rating", release.rating === null || release.rating === undefined ? "-" : Number(release.rating).toFixed(1)]
     ].filter(Boolean);
 
     detailsModal.querySelector('[data-panel="overview"]').innerHTML = `
@@ -1802,6 +1837,7 @@ detailsTabs.addEventListener("click", event => {
     if (tab) setDetailsTab(tab.dataset.tab);
 });
 document.getElementById("detailsWatch").addEventListener("click", () => {
+    if (detailsRelease.upcoming) return;
     if (detailsRelease.category === "montages") openChooser(detailsRelease);
     else window.location.href = watchUrl(detailsRelease);
 });

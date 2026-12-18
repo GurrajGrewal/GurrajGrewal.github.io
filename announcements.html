@@ -18,10 +18,25 @@
             color: white;
             min-height: 100vh;
         }
+
+        /* Rotating screenshots — fill the page and cross-fade into each other */
+        .ann-slides { position: fixed; inset: 0; z-index: -1; background: #08090b; }
+        .ann-slide {
+            position: absolute; inset: 0;
+            background: center center / cover no-repeat;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+        .ann-slide.show { opacity: 1; }
     </style>
 </head>
 
 <body>
+
+<div class="ann-slides" aria-hidden="true">
+    <div class="ann-slide show" id="annSlideA" style="background-image:url('Announcements1.png')"></div>
+    <div class="ann-slide" id="annSlideB"></div>
+</div>
 
 
 <header class="site-header">
@@ -76,6 +91,28 @@
             toggle.focus();
         }
     });
+})();
+</script>
+
+<script>
+/* ROTATING SCREENSHOTS — add or remove file names here; ANNOUNCEMENT_ROTATE_MS is the time each one stays up */
+const ANNOUNCEMENT_SCREENSHOTS = ["Announcements1.png", "Announcements2.png", "Announcements3.png"];
+const ANNOUNCEMENT_ROTATE_MS = 8000;
+
+(() => {
+    const layers = [document.getElementById("annSlideA"), document.getElementById("annSlideB")];
+    let layer = 0;
+    let shot = 0;
+    ANNOUNCEMENT_SCREENSHOTS.forEach(src => { new Image().src = src; });   // load ahead so the fade is smooth
+    if (ANNOUNCEMENT_SCREENSHOTS.length < 2) return;
+    setInterval(() => {
+        shot = (shot + 1) % ANNOUNCEMENT_SCREENSHOTS.length;
+        const next = layers[1 - layer];
+        next.style.backgroundImage = `url('${ANNOUNCEMENT_SCREENSHOTS[shot]}')`;
+        next.classList.add("show");
+        layers[layer].classList.remove("show");
+        layer = 1 - layer;
+    }, ANNOUNCEMENT_ROTATE_MS);
 })();
 </script>
 </body>

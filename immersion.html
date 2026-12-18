@@ -105,6 +105,15 @@
             border: 1px solid rgba(255,255,255,.1);
             box-shadow: 0 26px 70px rgba(0,0,0,.5);
         }
+        .w-upcoming {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+            padding: 24px; text-align: center;
+            background: #000;
+        }
+        .w-upcoming img { max-width: min(60%, 420px); max-height: 45%; object-fit: contain; }
+        .w-upcoming-kicker { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+        .w-upcoming-date { font-size: 15px; color: rgba(255,255,255,.8); }
         .w-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 
         .w-now { margin: 24px 0 0; }
@@ -715,6 +724,31 @@ const RELEASES = [
         galleryTitle: "Daytona — Gallery"
     },
     {
+        id: "wayfarers",
+        category: "movies",
+        format: "Movie",
+        title: "The Wayfarers",
+        upcoming: true,               // not out yet: no video, Play is replaced by "Upcoming"
+        year: "2027",
+        date: "2027",
+        rating: null,                 // null shows "-"
+        count: "Upcoming",
+        cover: "black.png",
+        logo: "THEWAYFARERS.png",
+        bg: "black.png",
+        playlist: null,
+        description: "TBA",
+        genres: ["TBA"],
+        createdBy: "Gurraj Grewal",
+        trailer: null,
+        hasPrologue: false,
+        cast: [{"group": "Main Characters", "members": ["TBA"]}, {"group": "Secondary Main Characters", "members": ["TBA"]}],
+        music: ["TBA"],
+        videos: [],
+        gallery: [],
+        galleryTitle: "The Wayfarers — Gallery"
+    },
+    {
         id: "beginnings",
         category: "montages",
         format: "Montage Collection",
@@ -856,7 +890,7 @@ function scoreTextColor(score) {
     return (score >= 5 && score < 9) ? "#0f0f0f" : "white";
 }
 function ratingBadge(score) {
-    const text = score === null || score === undefined ? "—" : Number(score).toFixed(1);
+    const text = score === null || score === undefined ? "-" : Number(score).toFixed(1);
     return `<span class="w-rating" style="background:${scoreColor(score)};color:${scoreTextColor(score)}">${text}</span>`;
 }
 
@@ -914,6 +948,24 @@ function playVideo(index, { autoplay = true, updateUrl = true } = {}) {
     if (updateUrl && !isMovie) history.replaceState(null, "", watchUrl(project, currentIndex));
 }
 
+/* ── UPCOMING ── a release with no video yet shows a "coming" card instead of the player */
+function showUpcoming() {
+    document.querySelector(".w-player").innerHTML = `
+        <div class="w-upcoming">
+            <span class="w-upcoming-kicker">Upcoming</span>
+            <img src="${esc(project.logo)}" alt="${esc(project.title)}" onerror="this.outerHTML='<h2>'+this.alt+'</h2>'">
+            <span class="w-upcoming-date">Currently set to be released ${esc(project.date || project.year)}</span>
+        </div>`;
+    document.getElementById("nowKicker").textContent = `Upcoming ${project.format}`;
+    document.getElementById("nowTitle").textContent = project.title;
+    document.getElementById("nowSub").textContent = `Currently set to be released ${project.date || project.year}`;
+    document.getElementById("watchYoutube").hidden = true;
+    document.getElementById("aboutYoutube").hidden = true;
+    document.getElementById("prevBtn").hidden = true;
+    document.getElementById("nextBtn").hidden = true;
+    document.title = `${project.title} — Gurraj Grewal`;
+}
+
 /* ── SIDE LIST ── */
 function renderMontageList() {
     const search = document.getElementById("sideSearch").value.trim().toLowerCase();
@@ -940,7 +992,7 @@ function renderSuggestions() {
             <span class="w-item-thumb"><img src="${esc(release.bg)}" alt="" loading="lazy"></span>
             <span class="w-item-copy">
                 <span class="w-item-title">${esc(release.title)}</span>
-                <span class="w-item-sub" style="display:block">${esc(release.format)} · ${esc(release.year)}</span>
+                <span class="w-item-sub" style="display:block">${esc(release.format)} · ${esc(release.year)}${release.upcoming ? " · Upcoming" : ""}</span>
                 ${ratingBadge(release.rating)}
             </span>
         </a>`).join("");
@@ -964,9 +1016,10 @@ function renderAbout() {
     document.getElementById("aboutChips").innerHTML = [
         isMovie ? "Movie" : "Montages",
         isMovie ? null : project.count,
+        project.upcoming ? "Upcoming" : null,
         esc(project.date || project.year)
     ].filter(Boolean).map(chip => `<span class="w-chip">${chip}</span>`).join("")
-        + (project.rating === null || project.rating === undefined ? "" : ratingBadge(project.rating));
+        + ratingBadge(project.rating);
     document.getElementById("aboutDesc").textContent = project.description;
     document.getElementById("aboutGenres").innerHTML = project.genres.map(genre => `<span class="w-chip">${esc(genre)}</span>`).join("");
 
@@ -989,9 +1042,11 @@ function renderAbout() {
 
     const youtube = document.getElementById("aboutYoutube");
     youtube.innerHTML = `${ICONS.youtube}<span>Watch On YouTube</span>`;
-    youtube.href = isMovie || !project.playlist
-        ? `https://www.youtube.com/watch?v=${project.videos[0].videoId}`
-        : project.playlist;
+    if (project.videos.length || project.playlist) {
+        youtube.href = isMovie || !project.playlist
+            ? `https://www.youtube.com/watch?v=${project.videos[0].videoId}`
+            : project.playlist;
+    }
 }
 
 /* ── DESCRIPTION MODAL ── */
@@ -1009,9 +1064,9 @@ function openDetailsModal() {
     document.getElementById("detailsTitle").textContent = project.title;
     const rows = [
         ["Average Rating", project.rating === null || project.rating === undefined
-            ? '<span class="details-rating-badge unrated">—</span>'
+            ? '<span class="details-rating-badge unrated">-</span>'
             : `<span class="details-rating-badge" style="background:${scoreColor(project.rating)};color:${scoreTextColor(project.rating)}">${Number(project.rating).toFixed(1)}</span>`],
-        ["Released", esc(project.date)],
+        [project.upcoming ? "Set To Release" : "Released", esc(project.date)],
         ["Format", esc(project.format)],
         ["Genres", esc(project.genres.join(" · "))],
         ["Credits", esc(`Created by ${project.createdBy}`)],
@@ -1132,7 +1187,8 @@ if (!project) {
     }
 
     renderAbout();
-    playVideo(isMovie ? 0 : startIndex, { updateUrl: false });
+    if (project.videos.length) playVideo(isMovie ? 0 : startIndex, { updateUrl: false });
+    else showUpcoming();
 }
 </script>
 </body>
