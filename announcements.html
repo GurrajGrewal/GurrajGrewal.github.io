@@ -14,13 +14,13 @@
         body {
             margin: 0;
             font-family: 'Poppins', sans-serif;
-            background: #08090b url('Announcements.png') center center / cover no-repeat fixed;
+            background: #08090b;
             color: white;
             min-height: 100vh;
         }
 
         /* Rotating screenshots — fill the page and cross-fade into each other */
-        .ann-slides { position: fixed; inset: 0; z-index: -1; background: #08090b; }
+        .ann-slides { position: fixed; inset: 0; z-index: 0; background: #08090b; pointer-events: none; }
         .ann-slide {
             position: absolute; inset: 0;
             background: center center / cover no-repeat;
