@@ -706,6 +706,7 @@ const RELEASES = [
         date: "October 24th, 2026",
         rating: 8.5,
         count: "Movie",
+        runtimeSeconds: 1570,
         cover: "DAYTONACOVER.png",
         logo: "DAYTONALogo.png",
         bg: "DaytonaArt.png",
@@ -733,6 +734,7 @@ const RELEASES = [
         date: "2027",
         rating: null,                 // null shows "-"
         count: "Upcoming",
+        runtimeSeconds: 1080,
         cover: "black.png",
         logo: "THEWAYFARERS.png",
         bg: "black.png",
@@ -749,6 +751,32 @@ const RELEASES = [
         galleryTitle: "The Wayfarers — Gallery"
     },
     {
+        id: "requiem",
+        category: "movies",
+        format: "Movie",
+        title: "DAYTONA: REQUIEM",
+        upcoming: true,
+        year: "2027",
+        date: "2027",
+        rating: null,
+        count: "Movie",
+        runtimeSeconds: 5100,
+        cover: "black.png",
+        logo: "", // No logo supplied yet; the title is shown as text.
+        bg: "black.png",
+        playlist: null,
+        description: "TBA",
+        genres: ["TBA"],
+        createdBy: "TBA",
+        trailer: null,
+        hasPrologue: false,
+        cast: [{"group": "Main Characters", "members": ["TBA"]}, {"group": "Secondary Main Characters", "members": ["TBA"]}],
+        music: ["TBA"],
+        videos: [],
+        gallery: [],
+        galleryTitle: "DAYTONA: REQUIEM — Gallery"
+    },
+    {
         id: "beginnings",
         category: "montages",
         format: "Montage Collection",
@@ -757,6 +785,7 @@ const RELEASES = [
         date: "November 13th, 2022 – September 5th, 2024",
         rating: 6.2,
         count: "9 Montages",
+        runtimeSeconds: 2124,
         cover: "HCMBCOVER.png",
         logo: "HCMLogo.png",
         bg: "HCMArt.png",
@@ -792,6 +821,7 @@ const RELEASES = [
         date: "April 15th, 2025",
         rating: 5.5,
         count: "6 Montages",
+        runtimeSeconds: 1606,
         cover: "PRE-PARTYCOVER.png",
         logo: "PRE-PARTYLOGO.png",
         bg: "PRE-PARTYART.png",
@@ -824,6 +854,7 @@ const RELEASES = [
         date: "December 13th, 2025",
         rating: 5.9,
         count: "4 Montages",
+        runtimeSeconds: 516,
         cover: "HCMACOVER.png",
         logo: "HCMALogo.png",
         bg: "HCMAArt.png",
@@ -845,6 +876,18 @@ const RELEASES = [
         galleryTitle: "Hypixel Cinematic Montages: Anniversary — Gallery"
     }
 ];
+/* Total project runtime, including collection prologues. */
+function formatRuntime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainder = seconds % 60;
+    return [hours ? `${hours}h` : "", minutes ? `${minutes}m` : "", remainder ? `${remainder}s` : ""].filter(Boolean).join(" ") || "0m";
+}
+function projectSummary(release) {
+    const kind = release.category === "movies" ? "Movie" : release.count;
+    return `${kind}, ${formatRuntime(release.runtimeSeconds)}`;
+}
+
 
 /* Artist profile pictures — add a name and picture link here to show it in the Artists tab. */
 const ARTIST_PHOTOS = {
@@ -992,7 +1035,7 @@ function renderSuggestions() {
             <span class="w-item-thumb"><img src="${esc(release.bg)}" alt="" loading="lazy"></span>
             <span class="w-item-copy">
                 <span class="w-item-title">${esc(release.title)}</span>
-                <span class="w-item-sub" style="display:block">${esc(release.format)} · ${esc(release.year)}${release.upcoming ? " · Upcoming" : ""}</span>
+                <span class="w-item-sub" style="display:block">${esc(projectSummary(release))} · ${esc(release.year)}${release.upcoming ? " · Upcoming" : ""}</span>
                 ${ratingBadge(release.rating)}
             </span>
         </a>`).join("");
@@ -1012,10 +1055,9 @@ function renderAbout() {
     logo.src = project.logo;
 
     document.getElementById("aboutTitle").textContent = project.title;
-    document.getElementById("aboutKind").textContent = `${project.format} · Created by ${project.createdBy}`;
+    document.getElementById("aboutKind").textContent = `${projectSummary(project)} · Created by ${project.createdBy}`;
     document.getElementById("aboutChips").innerHTML = [
-        isMovie ? "Movie" : "Montages",
-        isMovie ? null : project.count,
+        esc(projectSummary(project)),
         project.upcoming ? "Upcoming" : null,
         esc(project.date || project.year)
     ].filter(Boolean).map(chip => `<span class="w-chip">${chip}</span>`).join("")
@@ -1068,6 +1110,7 @@ function openDetailsModal() {
             : `<span class="details-rating-badge" style="background:${scoreColor(project.rating)};color:${scoreTextColor(project.rating)}">${Number(project.rating).toFixed(1)}</span>`],
         [project.upcoming ? "Set To Release" : "Released", esc(project.date)],
         ["Format", esc(project.format)],
+        ["Runtime", esc(formatRuntime(project.runtimeSeconds))],
         ["Genres", esc(project.genres.join(" · "))],
         ["Credits", esc(`Created by ${project.createdBy}`)],
         [isMovie ? "Cast" : "Artists Listed", stackList(isMovie ? castLines(project.cast || []) : (project.artists || []))],

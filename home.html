@@ -1271,6 +1271,7 @@ const RELEASES = [
         date: "October 24th, 2026",
         rating: 8.5,
         count: "Movie",
+        runtimeSeconds: 1570,
         cover: "DAYTONACOVER.png",
         logo: "DAYTONALogo.png",
         bg: "DaytonaGallery1.png",
@@ -1298,9 +1299,10 @@ const RELEASES = [
         date: "2027",
         rating: null,                 // null shows "-"
         count: "Upcoming",
+        runtimeSeconds: 1080,
         cover: "black.png",
         logo: "THEWAYFARERS.png",
-        bg: "Template.png",
+        bg: "black.png",
         playlist: null,
         description: "Five years after the events of DAYTONA, former allies now find themselves on opposing sides. As corporate rivalries intensify and loyalties are tested, The Wayfarers prepare to infiltrate.",
         genres: ["TBA"],
@@ -1314,6 +1316,32 @@ const RELEASES = [
         galleryTitle: "The Wayfarers — Gallery"
     },
     {
+        id: "requiem",
+        category: "movies",
+        format: "Movie",
+        title: "DAYTONA: REQUIEM",
+        upcoming: true,
+        year: "2027",
+        date: "2027",
+        rating: null,
+        count: "Movie",
+        runtimeSeconds: 5100,
+        cover: "black.png",
+        logo: "", // No logo supplied yet; the title is shown as text.
+        bg: "black.png",
+        playlist: null,
+        description: "TBA",
+        genres: ["TBA"],
+        createdBy: "TBA",
+        trailer: null,
+        hasPrologue: false,
+        cast: [{"group": "Main Characters", "members": ["TBA"]}, {"group": "Secondary Main Characters", "members": ["TBA"]}],
+        music: ["TBA"],
+        videos: [],
+        gallery: [],
+        galleryTitle: "DAYTONA: REQUIEM — Gallery"
+    },
+    {
         id: "beginnings",
         category: "montages",
         format: "Montage Collection",
@@ -1322,6 +1350,7 @@ const RELEASES = [
         date: "November 13th, 2022 – September 5th, 2024",
         rating: 6.2,
         count: "9 Montages",
+        runtimeSeconds: 2124,
         cover: "HCMBCOVER.png",
         logo: "HCMLogo.png",
         bg: "HCMArt.png",
@@ -1357,6 +1386,7 @@ const RELEASES = [
         date: "April 15th, 2025",
         rating: 5.5,
         count: "6 Montages",
+        runtimeSeconds: 1606,
         cover: "PRE-PARTYCOVER.png",
         logo: "PRE-PARTYLOGO.png",
         bg: "PRE-PARTYART.png",
@@ -1389,6 +1419,7 @@ const RELEASES = [
         date: "December 13th, 2025",
         rating: 5.9,
         count: "4 Montages",
+        runtimeSeconds: 516,
         cover: "HCMACOVER.png",
         logo: "HCMALogo.png",
         bg: "HCMAArt.png",
@@ -1410,6 +1441,18 @@ const RELEASES = [
         galleryTitle: "Hypixel Cinematic Montages: Anniversary — Gallery"
     }
 ];
+/* Total project runtime, including collection prologues. */
+function formatRuntime(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainder = seconds % 60;
+    return [hours ? `${hours}h` : "", minutes ? `${minutes}m` : "", remainder ? `${remainder}s` : ""].filter(Boolean).join(" ") || "0m";
+}
+function projectSummary(release) {
+    const kind = release.category === "movies" ? "Movie" : release.count;
+    return `${kind}, ${formatRuntime(release.runtimeSeconds)}`;
+}
+
 
 /* Artist profile pictures — add a name and picture link here to show it in the Artists tab. */
 const ARTIST_PHOTOS = {
@@ -1523,7 +1566,7 @@ function paintFeatured() {
     logo.src = release.logo;
 
     document.getElementById("nfMeta").innerHTML =
-        `${ratingBadge(release.rating)}<span class="nf-dot">•</span><span>${esc(release.year)}</span><span class="nf-dot">•</span><span>${esc(release.count)}</span>`;
+        `${ratingBadge(release.rating)}<span class="nf-dot">•</span><span>${esc(release.year)}</span><span class="nf-dot">•</span><span>${esc(projectSummary(release))}</span>`;
     document.getElementById("nfDesc").textContent = release.description;
     document.getElementById("nfPlay").innerHTML = release.upcoming ? `${ICONS.calendar}<span>Upcoming</span>` : `${ICONS.play}<span>Play</span>`;
     document.getElementById("nfDetails").innerHTML = `${ICONS.info}<span>Details</span>`;
@@ -1789,7 +1832,7 @@ function openDetails(release) {
         `<span class="nf-badge">${esc(release.year)}</span>` +
         (release.upcoming ? `<span class="nf-badge">Upcoming</span>` : "");
     document.getElementById("detailsTitle").textContent = release.title;
-    document.getElementById("detailsSub").textContent = `${release.format} · Created by ${release.createdBy}`;
+    document.getElementById("detailsSub").textContent = `${projectSummary(release)} · Created by ${release.createdBy}`;
 
     detailsTabs.innerHTML = `
         <button class="nf-tab" type="button" role="tab" data-tab="overview">Overview</button>
@@ -1804,6 +1847,7 @@ function openDetails(release) {
 
     const facts = [
         ["Format", release.format],
+        ["Runtime", formatRuntime(release.runtimeSeconds)],
         isMovie ? null : ["Montages", release.count],
         [release.upcoming ? "Set to release" : "Released", release.date || release.year],
         release.upcoming ? ["Status", "Upcoming"] : null,
