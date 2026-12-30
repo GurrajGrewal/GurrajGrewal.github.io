@@ -112,6 +112,9 @@
             background: #000;
         }
         .w-upcoming img { max-width: min(60%, 420px); max-height: 45%; object-fit: contain; }
+        .w-upcoming h2 { margin: 0; max-width: 900px; font-size: clamp(22px, 3vw, 34px); font-weight: 800; letter-spacing: -.02em; line-height: 1.18; text-wrap: balance; }
+        .w-upcoming h2.is-long { font-size: clamp(19px, 2.4vw, 28px); line-height: 1.26; }
+        .w-upcoming h2.is-xlong { font-size: clamp(17px, 2vw, 24px); line-height: 1.3; }
         .w-upcoming-kicker { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.55); }
         .w-upcoming-date { font-size: 15px; color: rgba(255,255,255,.8); }
         .w-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
@@ -134,7 +137,8 @@
             font-size: clamp(22px, 2.3vw, 30px);
             font-weight: 700;
             letter-spacing: -.02em;
-            line-height: 1.2;
+            line-height: 1.25;
+            text-wrap: balance;
         }
         .w-now-title .num { color: rgba(255,255,255,.38); margin-right: 6px; }
         .w-now-sub { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.6); max-width: 720px; }
@@ -175,7 +179,9 @@
         }
         .w-about-copy { min-width: 0; flex: 1; }
         .w-about-logo { display: block; max-width: min(100%, 300px); max-height: 84px; object-fit: contain; object-position: left center; margin-bottom: 12px; }
-        .w-about-title { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+        .w-about-title { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.18; text-wrap: balance; }
+        .w-about-title.is-long { font-size: clamp(19px, 2vw, 27px); line-height: 1.26; }
+        .w-about-title.is-xlong { font-size: clamp(17px, 1.7vw, 23px); line-height: 1.3; }
         .w-about-title.is-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
         .w-about-kind { margin-top: 4px; font-size: 13px; color: rgba(255,255,255,.42); }
         .w-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
@@ -940,6 +946,10 @@ function ratingBadge(score) {
 /* ── WHICH RELEASE + WHICH VIDEO ──
    immersion.html?project=pre&m=3  → Pre-Party, third item in its list
    immersion.html?project=daytona  → the Daytona: Shasta movie */
+function titleSizeClass(title) {
+    return title.length >= 36 ? " is-xlong" : title.length >= 26 ? " is-long" : "";
+}
+
 const query = new URLSearchParams(window.location.search);
 const project = RELEASES.find(release => release.id === (query.get("project") || "daytona"));
 const isMovie = Boolean(project) && project.category === "movies";
@@ -996,7 +1006,7 @@ function showUpcoming() {
     document.querySelector(".w-player").innerHTML = `
         <div class="w-upcoming">
             <span class="w-upcoming-kicker">Upcoming</span>
-            ${project.logo ? `<img src="${esc(project.logo)}" alt="${esc(project.title)}" onerror="this.outerHTML='<h2>'+this.alt+'</h2>'">` : `<h2>${esc(project.title)}</h2>`}
+            ${project.logo ? `<img src="${esc(project.logo)}" alt="${esc(project.title)}" onerror="this.outerHTML='<h2 class=\'${titleSizeClass(this.alt)}\'>'+this.alt+'</h2>'">` : `<h2 class="${titleSizeClass(project.title)}">${esc(project.title)}</h2>`}
             <span class="w-upcoming-date">Currently set to be released ${esc(project.date || project.year)}</span>
         </div>`;
     document.getElementById("nowKicker").textContent = `Upcoming ${project.format}`;
@@ -1063,6 +1073,8 @@ function renderAbout() {
     }
 
     aboutTitle.textContent = project.title;
+    aboutTitle.classList.toggle("is-long", project.title.length >= 26 && project.title.length < 36);
+    aboutTitle.classList.toggle("is-xlong", project.title.length >= 36);
     document.getElementById("aboutKind").textContent = `${projectSummary(project)} · Created by ${project.createdBy}`;
     document.getElementById("aboutChips").innerHTML = [
         esc(projectSummary(project)),

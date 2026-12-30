@@ -290,9 +290,19 @@
         .nf-title {
             margin: 0 0 18px;
             font-size: clamp(34px, 4.4vw, 60px);
-            line-height: 1.04;
+            line-height: 1.06;
             letter-spacing: -.03em;
             font-weight: 700;
+            text-wrap: balance;
+        }
+        /* Long names shrink and gain breathing room so the lines never stack into a block. */
+        .nf-title.is-long {
+            font-size: clamp(28px, 3.5vw, 46px);
+            line-height: 1.16;
+        }
+        .nf-title.is-xlong {
+            font-size: clamp(24px, 2.9vw, 38px);
+            line-height: 1.2;
         }
         .nf-meta {
             display: flex;
@@ -623,7 +633,7 @@
             color: rgba(255,255,255,.82);
         }
         .nf-badges .nf-rating { min-width: 0; padding: 3px 9px; font-size: 11px; }
-        .nf-details-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+        .nf-details-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
         .nf-details-sub { margin-top: 3px; font-size: 12px; color: rgba(255,255,255,.45); }
         .nf-details-bar {
             display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
@@ -1559,6 +1569,7 @@ function paintFeatured() {
     const logo = document.getElementById("nfLogo");
     const title = document.getElementById("nfTitle");
     title.textContent = release.title;
+    title.className = "nf-title" + (release.title.length >= 36 ? " is-xlong" : release.title.length >= 26 ? " is-long" : "");
     title.hidden = Boolean(release.logo);
     logo.hidden = !release.logo;
     logo.alt = release.logo ? release.title : "";
